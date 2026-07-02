@@ -34,6 +34,7 @@ Cuando aparezca una mejora durante el desarrollo:
 - Añadir estados vacíos cuando no existan datos.
 - Añadir breadcrumbs si la navegación empieza a crecer.
 - Revisar iconografía y jerarquía visual.
+- Pulir la estética del portal de cliente (`/portal`): la v1.12.0 es funcional pero visualmente básica (jerarquía, espaciados, quizá tarjetas por proyecto o un resumen superior). Anotado el 2026-07-02 al validar el portal.
 
 ---
 
