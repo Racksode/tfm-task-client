@@ -1,3 +1,4 @@
+import { UserRole } from "@prisma/client";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
@@ -37,6 +38,20 @@ export async function requireAdmin() {
   const session = await requireSession();
 
   if (!isAdmin(session.user.role)) {
+    redirect("/");
+  }
+
+  return session;
+}
+
+/**
+ * Garantiza una sesión de cliente (rol CLIENT) para el área /portal.
+ * Cualquier otro rol se redirige a la raíz, que reenvía a su área.
+ */
+export async function requireClient() {
+  const session = await requireSession();
+
+  if (session.user.role !== UserRole.CLIENT) {
     redirect("/");
   }
 
