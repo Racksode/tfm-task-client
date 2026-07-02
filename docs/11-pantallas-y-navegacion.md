@@ -43,15 +43,15 @@ El campo **Estado** de cada pantalla refleja la situación real del repositorio 
 | `/reports` | Listado y generación de reportes | `INTERNAL` | CU-08, CU-09 | Pendiente |
 | `/reports/[id]` | Vista de reporte (con resumen IA) | `INTERNAL` | CU-09, CU-10 | Pendiente |
 | `/assistant` | Prueba de lenguaje natural | `INTERNAL` | CU-12 | Pendiente |
-| `/portal` | Área de cliente (en construcción) | `CLIENT` | CU-11 | Implementado (placeholder) |
-| `/portal/reports/[id]` | Reporte visible para cliente | `CLIENT` | CU-11 | Pendiente |
+| `/portal` | Área de cliente (proyectos, tareas y reportes visibles) | `CLIENT` | CU-11 | Implementado |
+| `/portal/reports/[id]` | Reporte visible para cliente | `CLIENT` | CU-11 | Implementado |
 
 > `/api/auth/*` es el manejador de Auth.js/NextAuth (no es una pantalla); la interfaz de acceso será la pantalla propia `/login`.
 > Las rutas pendientes son una propuesta coherente con el alcance del MVP y podrán ajustarse durante la implementación de cada módulo.
 
 ## 4. Mapa de pantallas (sitemap)
 
-> El acceso (login propio, redirección por rol) y la gestión de usuarios (rutas CRUD) ya están implementados según `docs/adr/0008`. Las rutas de los módulos de negocio (clientes, proyectos, tareas, tiempos, reportes, asistente) y el contenido real de `/dashboard` y `/portal` siguen pendientes (ver columna Estado en la sección 3).
+> El acceso (login propio, redirección por rol) y la gestión de usuarios (rutas CRUD) ya están implementados según `docs/adr/0008`. Las rutas de los módulos de negocio (clientes, proyectos, tareas, tiempos, reportes, asistente) y el contenido real de `/dashboard` siguen pendientes; el área de cliente (`/portal`) está implementada (ver columna Estado en la sección 3).
 
 ### 4.1. Área interna (`INTERNAL`)
 
@@ -181,9 +181,9 @@ graph TD
 
 ### 5.11. Área de cliente — `/portal` y `/portal/reports/[id]`
 
-- **Rol**: `CLIENT`. **CU**: CU-11. **Estado**: Implementado (placeholder).
+- **Rol**: `CLIENT`. **CU**: CU-11. **Estado**: Implementado.
 - **Propósito**: consulta restringida de información asociada al cliente y marcada como visible.
-- **Contenido**: de momento, página simple "área de cliente en construcción"; a futuro, proyectos visibles, tareas visibles, estado de trabajos y reportes generados.
+- **Contenido**: vista única con proyectos visibles y sus tareas visibles (estado y horas agregadas, sin coste ni notas internas) y reportes visibles (periodo, horas y resumen para el cliente en `/portal/reports/[id]`).
 - **Estados**: vacío informativo cuando no hay información visible.
 - **Visibilidad/seguridad**: solo recursos del propio cliente y marcados como visibles; denegación de acceso al resto (RN-02, RN-17, RN-20, RN-21).
 
