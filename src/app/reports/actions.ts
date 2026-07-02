@@ -340,8 +340,9 @@ export const generateReportSummary = async (formData: FormData) => {
   // han cambiado desde el último cálculo, se bloquea y se pide recalcular antes
   // (no re-congelamos en silencio; recalcular es una acción explícita). Se detectan
   // dos derivas: (1) los totales ya no cuadran, y (2) el contenido cambió aunque los
-  // totales sigan iguales (p. ej. mover minutos/coste entre tareas), vía cualquier
-  // registro del ámbito modificado tras `snapshotAt`.
+  // totales sigan iguales, vía cualquier registro del ámbito modificado tras
+  // `snapshotAt` **o cuya tarea** lo fue (p. ej. mover una tarea de proyecto con
+  // `updateTask`, que no toca los TimeEntry; o renombrarla, que altera el prompt).
   const live = await aggregatePeriod({
     clientId: report.clientId,
     projectId: report.projectId,
@@ -360,7 +361,10 @@ export const generateReportSummary = async (formData: FormData) => {
     ? (await prisma.timeEntry.count({
         where: {
           ...periodScopeWhere(report),
-          updatedAt: { gt: report.snapshotAt },
+          OR: [
+            { updatedAt: { gt: report.snapshotAt } },
+            { task: { updatedAt: { gt: report.snapshotAt } } },
+          ],
         },
       })) > 0
     : false;
