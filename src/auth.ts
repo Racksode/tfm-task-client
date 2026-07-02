@@ -114,9 +114,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   callbacks: {
     async jwt({ token, user }) {
+      // En el primer callback tras el login, `user` (lo devuelto por authorize)
+      // trae todas las claims: se copian antes de la revalidación contra BD para
+      // que, si la conexión falla justo aquí, el token conservado no quede sin
+      // role/status/clientId (sesión coja hasta que la BD vuelva).
       if (user) {
         token.id = user.id;
         token.sub = user.id;
+        token.name = user.name;
+        token.email = user.email;
+        token.role = user.role;
+        token.status = user.status;
+        token.clientId = user.clientId;
       }
 
       const userId =
