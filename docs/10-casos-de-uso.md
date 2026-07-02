@@ -278,7 +278,7 @@ Los actores del MVP se definen en `docs/01-requisitos-funcionales.md`:
 ### CU-11. Consultar área de cliente
 
 - **Actor principal**: Cliente.
-- **Estado**: Pendiente.
+- **Estado**: Implementado.
 - **RF relacionados**: RF-12.
 - **Precondiciones**: Sesión activa con rol `CLIENT` asociado a un cliente.
 
