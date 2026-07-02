@@ -10,24 +10,24 @@ Desarrollar una aplicación web que permita gestionar clientes, proyectos y tare
 
 El estado vivo y el "handoff" para retomar desde cualquier equipo están en [docs/estado-proyecto.md](docs/estado-proyecto.md).
 
-El proyecto tiene la documentación funcional/UX cerrada, el rework de acceso y usuarios completado (login propio con redirección por rol, roles `SUPERADMIN/ADMIN/INTERNAL/CLIENT`, auditoría y mensajes), **seis módulos de negocio implementados** — Client (`/clients`), Project (`/projects`), Task (`/tasks`), Tiempos (`/times`, registro manual + cronómetro start/stop), Tarifas (`/rates`, solo ADMIN+) y Reportes (`/reports`, agregación de horas/coste por periodo, resumen con IA) — y el **portal de cliente** (`/portal`) implementado.
+El proyecto tiene la documentación funcional/UX cerrada, el rework de acceso y usuarios completado (login propio con redirección por rol, roles `SUPERADMIN/ADMIN/INTERNAL/CLIENT`, auditoría y mensajes), **seis módulos de negocio implementados** — Client (`/clients`), Project (`/projects`), Task (`/tasks`), Tiempos (`/times`, registro manual + cronómetro start/stop), Tarifas (`/rates`, solo ADMIN+) y Reportes (`/reports`, agregación de horas/coste por periodo, resumen con IA) — y el **portal de cliente** (`/portal`) y el **dashboard** (`/dashboard`) implementados.
 
 ```text
 Fase actual: Fase 4 - Implementación del MVP
-Punto actual: módulos Client, Project, Task, Tiempos, Tarifas y Reportes implementados; portal de cliente implementado
-Versión: 1.12.0
+Punto actual: módulos de negocio, portal de cliente y dashboard implementados
+Versión: 1.13.0
 ```
 
 Último hito completado:
 
 ```text
-Portal de cliente (/portal): área de solo lectura del rol CLIENT con los proyectos y tareas marcados visibles (estado y horas dedicadas, sin coste ni notas internas) y los reportes visibles con su resumen generado por IA (/portal/reports/[id]).
+Dashboard (/dashboard): panel de inicio del staff con KPIs del mes en curso (horas, coste estimado, proyectos activos, tareas abiertas), cronómetro en curso, reportes recientes y tareas en progreso.
 ```
 
 Próximo paso:
 
 ```text
-Dashboard (/dashboard) con KPIs para staff. Mejoras futuras anotadas: total por proyecto, prueba conceptual de lenguaje natural, tarifas automáticas por horario (Opción C) y export PDF del reporte.
+Total por proyecto (PR pequeño) y prueba conceptual de lenguaje natural. Mejoras futuras anotadas: tarifas automáticas por horario (Opción C), export PDF del reporte y pulido estético del portal.
 ```
 
 Referencia de planificación:
