@@ -10,24 +10,24 @@ Desarrollar una aplicación web que permita gestionar clientes, proyectos y tare
 
 El estado vivo y el "handoff" para retomar desde cualquier equipo están en [docs/estado-proyecto.md](docs/estado-proyecto.md).
 
-El proyecto tiene la documentación funcional/UX cerrada, el rework de acceso y usuarios completado (login propio con redirección por rol, roles `SUPERADMIN/ADMIN/INTERNAL/CLIENT`, auditoría y mensajes) y **seis módulos de negocio implementados**: Client (`/clients`), Project (`/projects`), Task (`/tasks`), Tiempos (`/times`, registro manual + cronómetro start/stop), Tarifas (`/rates`, solo ADMIN+) y Reportes (`/reports`, agregación de horas/coste por periodo), clonando el patrón CRUD de usuarios.
+El proyecto tiene la documentación funcional/UX cerrada, el rework de acceso y usuarios completado (login propio con redirección por rol, roles `SUPERADMIN/ADMIN/INTERNAL/CLIENT`, auditoría y mensajes), **seis módulos de negocio implementados** — Client (`/clients`), Project (`/projects`), Task (`/tasks`), Tiempos (`/times`, registro manual + cronómetro start/stop), Tarifas (`/rates`, solo ADMIN+) y Reportes (`/reports`, agregación de horas/coste por periodo, resumen con IA) — y el **portal de cliente** (`/portal`) implementado.
 
 ```text
 Fase actual: Fase 4 - Implementación del MVP
-Punto actual: módulos Client, Project, Task, Tiempos (manual + cronómetro start/stop), Tarifas y Reportes implementados
-Versión: 1.11.4
+Punto actual: módulos Client, Project, Task, Tiempos, Tarifas y Reportes implementados; portal de cliente implementado
+Versión: 1.12.0
 ```
 
 Último hito completado:
 
 ```text
-Reportes con IA (PR2): resumen profesional para el cliente generado con la API de Claude (modelo Haiku por defecto) a partir de las tareas y notas del periodo, con integración enchufable (real con API key / simulada sin ella) y traza de uso (AiUsage). Revisión humana antes de hacerlo visible.
+Portal de cliente (/portal): área de solo lectura del rol CLIENT con los proyectos y tareas marcados visibles (estado y horas dedicadas, sin coste ni notas internas) y los reportes visibles con su resumen generado por IA (/portal/reports/[id]).
 ```
 
 Próximo paso:
 
 ```text
-Portal de cliente (/portal) y dashboard. Mejoras futuras anotadas: total por proyecto, tarifas automáticas por horario (Opción C) y prueba conceptual de lenguaje natural.
+Dashboard (/dashboard) con KPIs para staff. Mejoras futuras anotadas: total por proyecto, prueba conceptual de lenguaje natural, tarifas automáticas por horario (Opción C) y export PDF del reporte.
 ```
 
 Referencia de planificación:
