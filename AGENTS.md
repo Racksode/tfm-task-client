@@ -10,6 +10,15 @@ Al iniciar una sesión, para reconstruir el contexto (estado actual, decisiones 
 
 Al cerrar cada PR, sigue el **checklist de cierre** de `docs/estado-proyecto.md` (validar, bump de versión, actualizar README y ese documento, registrar en `docs/planes/` e `docs/historico-ia/`).
 
+## Flujo de Git (ramas, commits y PRs)
+
+Regla del proyecto (aplica en cualquier dispositivo o clon):
+
+- **Todo cambio va en una rama propia**; nunca se commitea directamente a `main`. Una rama por cambio/PR.
+- **El usuario realiza todas las operaciones de escritura en Git**: crear ramas, commits, push, abrir PRs y merges. El agente **no** ejecuta `commit`, `push`, `pull`, `merge`, `rebase`, `reset` ni `push --force`.
+- El agente **prepara los cambios en el working tree** y **entrega**: el mensaje de commit (Conventional Commits) y la descripción del PR en Markdown, para que el usuario los aplique.
+- Si el usuario pide explícitamente una operación de Git concreta, el agente puede ejecutarla; sin esa petición explícita, se limita a preparar y proponer.
+
 ## Desarrollo por fases y control de alcance
 
 Los agentes IA deben respetar las siguientes normas:
