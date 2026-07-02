@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Punto único para retomar el trabajo desde cualquier equipo.
 > Se actualiza al cerrar cada sesión/PR (ver checklist al final).
-> Última actualización: 2026-07-02 (o).
+> Última actualización: 2026-07-02 (o) — portal de cliente.
 
 ## Cómo ponerse al día (equipo nuevo o nueva sesión)
 
@@ -17,7 +17,7 @@
 
 ## Estado actual
 
-- Versión: **1.11.4**.
+- Versión: **1.12.0**.
 - Documentación funcional/UX cerrada (`docs/10`–`docs/14`).
 - Base técnica: Next.js (App Router) + TypeScript + Prisma + PostgreSQL + Auth.js. UI con Tailwind + shadcn.
 - Acceso: login propio (`/login`), redirección por rol en `/`, `requireSession`/`requireStaff`/`requireAdmin` (`src/lib/auth-guards.ts`).
@@ -28,7 +28,8 @@
 - Módulo **Tiempos implementado** (`/times`, `/times/[id]`, `/times/new`, `/times/[id]/edit`): cuarto módulo de negocio. Registro **manual** (tiempo "por duración" o "por inicio y fin", con campos numéricos HH/MM) y **cronómetro start/stop** (`type` `MANUAL`/`START_STOP`); selector en cascada proyecto→tarea; `INTERNAL` ve/edita solo sus registros, `ADMIN+` todos. Indicador global del cronómetro en curso en la cabecera. **Coste calculado (PR2)**: selección de tarifa por registro (defecto = la **predeterminada** `isDefault` del nivel más específico de la jerarquía proyecto→cliente→sistema; si ningún nivel la tiene, no se preselecciona ninguna), snapshot de `appliedHourlyRate`/`estimatedCost` y `rateId` (`onDelete: SetNull`); el cronómetro aplica la tarifa por defecto al detenerse. Coste mostrado en el listado (con total), el detalle y el total por tarea.
 - Módulo **Tarifas implementado** (`/rates`, solo `ADMIN+`): gestión del modelo `Rate` (ámbito `SYSTEM`/`CLIENT`/`PROJECT`, importe €/h, estado activa/inactiva, marca **predeterminada** `isDefault` —una por ámbito/propietario—). Es la **única fuente de tarifas**; se eliminó `baseRate` de `Client`/`Project`.
 - Módulo **Reportes implementado** (`/reports`, sección de negocio `INTERNAL+`): sexto módulo. Alta por **cliente** (+ proyecto opcional, en cascada) y **periodo**; al guardar/recalcular **agrega y congela** horas (`totalHours`) y coste (`estimatedCost`) de los `TimeEntry` del ámbito cuyo `workDate` cae en el periodo (excluye el cronómetro en curso). `functionalSummary` interno, flujo `DRAFT`→`GENERATED`→`REVIEWED` (acciones revisar/reabrir, con revisor) y `visibleToClient`. **Resumen para el cliente con IA (PR2)**: acción "Generar/Regenerar resumen" → `aiSummary` + estado `GENERATED` + traza `AiUsage` (regenerar un reporte ya `REVIEWED` descarta la revisión previa —`reviewedAt`/`reviewerId` a `null`— para no mostrar un revisor obsoleto; y si los tiempos del periodo han cambiado desde el último cálculo la generación se **bloquea** y pide recalcular primero —no se re-congela en silencio—, detectando tanto un cambio de **totales** como de **contenido con totales iguales** (cualquier registro del ámbito —o su **tarea**, p. ej. movida de proyecto o renombrada— modificado tras `snapshotAt`, sello del último cálculo), v1.11.4); integración **enchufable** (`src/lib/ai.ts`): con `ANTHROPIC_API_KEY` llama a la API de Claude (modelo `AI_MODEL`, por defecto Haiku 4.5), sin ella genera un resumen **simulado** por plantilla. Borrado bloqueado si tiene `AiUsage`. La detección de contenido añadió `Report.snapshotAt` (migración `add_report_snapshot_at`).
-- `/dashboard` y `/portal` son placeholders ("en construcción").
+- Módulo **Portal de cliente implementado** (`/portal`, rol `CLIENT`, guard `requireClient`): séptimo bloque. Vista única de **solo lectura** con los proyectos `visibleToClient` del cliente y sus tareas `visibleToClient` (estado + **horas agregadas** por tarea, excluyendo el cronómetro en curso), y los **reportes** `visibleToClient` (periodo, horas y `aiSummary` en `/portal/reports/[id]`; acceso ajeno u oculto → 404). **Sin coste (€) ni notas internas** (RN-17): el cliente ve horas, no euros. Shell propio ligero (`PortalShell`, sin menú lateral). `permissions.ts` sin cambios y sin migración. Plan en `docs/planes/30-portal-cliente.md`.
+- `/dashboard` es un placeholder ("en construcción").
 
 ## Decisiones / convenciones en vigor
 
@@ -50,18 +51,15 @@
 
 ## Siguientes pasos (hoja de ruta priorizada)
 
-Reportes **cerrados**: PR1 (módulo + agregación, v1.10.0) y PR2 (resumen con IA, v1.11.0). Plan en `docs/planes/29-reportes-con-ia.md`; detalle en `docs/historico-ia/fase-04-implementacion/39-modulo-reportes.md` y `40-reportes-ia.md`.
+Reportes **cerrados** (planes 29, históricos 39–40) y **Portal de cliente cerrado** (v1.12.0; plan `docs/planes/30-portal-cliente.md`, histórico `41-portal-cliente.md`). Los fixes de revisión v1.11.1–1.11.4 (coherencia del resumen IA con `snapshotAt`, auth resiliente ante BD caída) también mergeados.
 
-Pendiente, por prioridad sugerida para retomar (anotado el 2026-07-01; nada empezado):
+Pendiente, por prioridad sugerida (actualizado el 2026-07-02):
 
-1. **Portal de cliente** (`/portal`, hoy placeholder) — primer flujo del rol `CLIENT`, que aún no tiene área propia. Mostrar **solo lo marcado visible**: proyectos/tareas con `visibleToClient`, sus tiempos y, sobre todo, los **reportes** con `visibleToClient` (incluido el `aiSummary`). Es el complemento natural de lo ya hecho (coste + reportes con IA) y el siguiente bloque grande.
-2. **Dashboard** (`/dashboard`, hoy placeholder) — KPIs para staff: horas y coste por periodo/cliente/proyecto, reportes recientes, cronómetro en curso. Reutiliza la agregación de tiempos/coste ya existente.
-3. **Total por proyecto** — en el detalle de proyecto aún no se listan los tiempos; añadir el listado + total de coste (quedó pendiente del bloque de coste). PR pequeño.
-4. **Prueba conceptual de lenguaje natural** (`docs/05-ia.md` §2.3) — pantalla "Asistente IA": interpretar una instrucción en lenguaje natural y devolver una propuesta estructurada (p. ej. registrar tiempo) **con confirmación** antes de ejecutar. Demostración IA adicional; reutiliza `src/lib/ai.ts` y la traza `AiUsage` (`NATURAL_LANGUAGE_INTERPRETATION`).
-5. **Opción C — tarifas automáticas por horario** (mejora futura, ver nota más abajo).
-6. **Exportación a PDF** del reporte (fuera de alcance del plan 29; útil para entregar al cliente).
-
-> Cierre de sesión 2026-07-01: PR2 (reportes con IA, v1.11.0) mergeado y limpio. Estos pasos quedan **solo anotados**, sin empezar.
+1. **Dashboard** (`/dashboard`, hoy placeholder) — KPIs para staff: horas y coste por periodo/cliente/proyecto, reportes recientes, cronómetro en curso. Reutiliza la agregación de tiempos/coste ya existente.
+2. **Total por proyecto** — en el detalle de proyecto aún no se listan los tiempos; añadir el listado + total de coste (quedó pendiente del bloque de coste). PR pequeño.
+3. **Prueba conceptual de lenguaje natural** (`docs/05-ia.md` §2.3) — pantalla "Asistente IA": interpretar una instrucción en lenguaje natural y devolver una propuesta estructurada (p. ej. registrar tiempo) **con confirmación** antes de ejecutar. Demostración IA adicional; reutiliza `src/lib/ai.ts` y la traza `AiUsage` (`NATURAL_LANGUAGE_INTERPRETATION`).
+4. **Opción C — tarifas automáticas por horario** (mejora futura, ver nota más abajo).
+5. **Exportación a PDF** del reporte (fuera de alcance del plan 29; útil para entregar al cliente).
 
 > **Mejora futura (Opción C)**: tarifas automáticas por horario (estándar/extra/festivo) con reglas de día/franja/festivo, sugerencia + override y **partición** de registros que cruzan franjas (p. ej. 17:00–19:00 = 1 h estándar + 1 h extra). Anotada para después de que la Opción A funcione.
 
