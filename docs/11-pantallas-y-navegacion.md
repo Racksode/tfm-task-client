@@ -28,7 +28,7 @@ El campo **Estado** de cada pantalla refleja la situación real del repositorio 
 |---|---|---|---|---|
 | `/login` | Inicio de sesión | Público | CU-01 | Implementado |
 | `/` | Redirección por rol | Autenticado | CU-01 | Implementado |
-| `/dashboard` | Panel interno (en construcción) | `INTERNAL` | — | Implementado (placeholder) |
+| `/dashboard` | Panel interno (KPIs, cronómetro, reportes y tareas) | `INTERNAL` | — | Implementado |
 | `/users` | Usuarios — listado | `ADMIN`+ | CU-02 | Implementado |
 | `/users/[id]` | Usuarios — detalle | `ADMIN`+ | CU-02 | Implementado |
 | `/users/new` | Usuarios — alta | `ADMIN`+ | CU-02 | Implementado |
@@ -51,7 +51,7 @@ El campo **Estado** de cada pantalla refleja la situación real del repositorio 
 
 ## 4. Mapa de pantallas (sitemap)
 
-> El acceso (login propio, redirección por rol) y la gestión de usuarios (rutas CRUD) ya están implementados según `docs/adr/0008`. Las rutas de los módulos de negocio (clientes, proyectos, tareas, tiempos, reportes, asistente) y el contenido real de `/dashboard` siguen pendientes; el área de cliente (`/portal`) está implementada (ver columna Estado en la sección 3).
+> El acceso (login propio, redirección por rol) y la gestión de usuarios (rutas CRUD) ya están implementados según `docs/adr/0008`. Las rutas de los módulos de negocio (clientes, proyectos, tareas, tiempos, reportes, asistente) siguen pendientes de reflejarse en esta tabla; `/dashboard` y el área de cliente (`/portal`) están implementados (ver columna Estado en la sección 3).
 
 ### 4.1. Área interna (`INTERNAL`)
 
@@ -103,10 +103,10 @@ graph TD
 
 ### 5.3. Panel interno — `/dashboard`
 
-- **Rol**: `INTERNAL`. **CU**: —. **Estado**: Implementado (placeholder).
-- **Propósito**: destino tras login para usuarios internos y, a futuro, panel de inicio con accesos a las secciones.
-- **Contenido**: página simple "dashboard en construcción" dentro del `AppShell`, con la navegación interna y el logout.
-- **Pendiente**: contenido real del panel (accesos rápidos, resúmenes); fuera del alcance de este rework.
+- **Rol**: `INTERNAL`. **CU**: —. **Estado**: Implementado.
+- **Propósito**: destino tras login para usuarios internos; resumen operativo con accesos a las secciones.
+- **Contenido**: KPIs del mes en curso (horas, coste estimado, proyectos activos, tareas abiertas), cronómetro en curso del usuario, reportes recientes y tareas en progreso, con enlaces a cada sección.
+- **Pendiente**: dashboard estadístico (gráficas, filtros por periodo/cliente) — aplazado según RF §7.
 
 ### 5.4. Usuarios — `/users`, `/users/[id]`, `/users/new`, `/users/[id]/edit`
 
