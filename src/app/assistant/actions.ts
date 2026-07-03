@@ -177,7 +177,7 @@ const findOwnUsage = async (usageId: string, requesterId: string) => {
   }
   const usage = await prisma.aiUsage.findUnique({
     where: { id: usageId },
-    select: { id: true, requesterId: true, type: true },
+    select: { id: true, requesterId: true, type: true, status: true },
   });
   if (
     !usage ||
@@ -246,12 +246,17 @@ const confirm = async (
     task.project.clientId,
   );
 
-  // La confirmación explícita marca la traza como revisada; si la creación
-  // devuelve un error de validación se revierte a GENERATED más abajo.
-  await prisma.aiUsage.update({
-    where: { id: usage.id },
+  // Consumo atómico de la propuesta: solo prospera una transición
+  // GENERATED→REVIEWED, de modo que un reenvío de la misma propuesta (doble
+  // submit, dos pestañas, back+resubmit) no vuelva a crear el registro. Si la
+  // creación falla se revierte a GENERATED más abajo para permitir reintentar.
+  const consumed = await prisma.aiUsage.updateMany({
+    where: { id: usage.id, status: AiUsageStatus.GENERATED },
     data: { status: AiUsageStatus.REVIEWED, reviewedAt: new Date() },
   });
+  if (consumed.count === 0) {
+    return fail(base, "La propuesta ya se ha utilizado. Interpreta de nuevo.");
+  }
 
   const entryData = new FormData();
   entryData.set("taskId", taskId);
@@ -282,9 +287,12 @@ const discard = async (
     getString(formData, "usageId"),
     session.user.id,
   );
+  // Solo se descarta una propuesta aún sin consumir; así un descarte reenviado
+  // no reescribe una traza ya REVIEWED (cuyo registro sí se creó) ni una ya
+  // DISCARDED.
   if (usage) {
-    await prisma.aiUsage.update({
-      where: { id: usage.id },
+    await prisma.aiUsage.updateMany({
+      where: { id: usage.id, status: AiUsageStatus.GENERATED },
       data: { status: AiUsageStatus.DISCARDED },
     });
   }

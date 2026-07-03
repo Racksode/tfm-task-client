@@ -198,7 +198,12 @@ const simulatedInterpretation = (
   const taskMatch = instruction.match(/["«'“]([^"»'”]+)["»'”]/);
   const taskQuery = taskMatch ? taskMatch[1].trim() : null;
 
-  const clientMatch = instruction.match(/cliente\s+([^,.;"«]+)/i);
+  // Se detiene la captura del cliente antes de la fecha (relativa como «ayer»/
+  // «hoy», «el 03/07/2026» o una fecha suelta), para no arrastrarla al nombre y
+  // dejar sin candidatos la búsqueda en BD.
+  const clientMatch = instruction.match(
+    /cliente\s+(.+?)(?=[,.;:"«]|\s+(?:hoy|ayer|anteayer|mañana)\b|\s+el\s+(?:día|\d)|\s+\d{1,2}[/-]\d{1,2}[/-]\d{4}|$)/i,
+  );
   const clientQuery = clientMatch ? clientMatch[1].trim() : null;
 
   let minutes: number | null = null;
