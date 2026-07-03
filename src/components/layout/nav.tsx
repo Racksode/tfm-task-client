@@ -9,6 +9,7 @@ import {
   FolderKanban,
   LayoutDashboard,
   ListChecks,
+  Sparkles,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -35,6 +36,7 @@ const BLOCKS: NavItem[][] = [
     { href: "/tasks", label: "Tareas", icon: ListChecks, section: "tasks" },
     { href: "/times", label: "Tiempos", icon: Clock, section: "times" },
     { href: "/reports", label: "Reportes", icon: FileText, section: "reports" },
+    { href: "/assistant", label: "Asistente IA", icon: Sparkles, section: "assistant" },
   ],
   [
     { href: "/users", label: "Usuarios", icon: Users, section: "users" },

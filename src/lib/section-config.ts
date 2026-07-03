@@ -12,6 +12,7 @@ export const sectionAccentClass: Record<string, string> = {
   times: "border-l-emerald-500",
   reports: "border-l-indigo-500",
   rates: "border-l-rose-500",
+  assistant: "border-l-fuchsia-500",
 };
 
 export function getSectionAccent(section: string): string {
