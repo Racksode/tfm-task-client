@@ -18,6 +18,51 @@ Cuando aparezca una mejora durante el desarrollo:
 
 ---
 
+## Cola priorizada (actualizado 2026-07-04)
+
+Consolidación de la lista **Mejoras TFM UI/UX** del usuario y de las líneas futuras del rediseño 1A (v1.16.x). Orden: **de más sencilla a más compleja**, con la **prioridad** anotada por ítem (🔴 alta · 🟠 media · ⚪ baja). Los `[n]` remiten a la numeración original del usuario. Cada ítem, al abordarse, se convierte en su propio plan + rama + PR.
+
+### Nivel 1 — Rápidas (quick wins y bugs)
+
+1. 🔴 **[17] Bug del datepicker**: escribir la fecha a mano (sin elegirla del selector) genera error. Afecta a todos los formularios con fecha; relacionado con los inputs HH/MM. *Bug de entrada, corregir pronto.*
+2. 🔴 **[11] Indicador de "trabajando"** en acciones lentas de servidor/IA (regenerar resumen, recalcular, marcar revisado…): spinner o estado *pending* con `useFormStatus`. Hoy el cambio tarda y no hay feedback.
+3. 🔴 **[3] Click simple = ver** en los listados (el doble-clic a editar ya está). Reutiliza `ClickableRow`.
+4. 🟠 **[1] Mostrar/ocultar contraseña** (icono ojo) mientras se escribe, en login y en altas/edición (nunca recupera del servidor).
+5. 🟠 **[8·9] Ver tarifa(s) asociada(s)** en el detalle de cliente / proyecto / tarea (hoy no se muestran).
+6. 🔴 **[13] Decidir si `INTERNAL` ve costes (€)** en reportes y dashboard, y aplicar el *gating* correspondiente. Decisión de negocio; esfuerzo bajo una vez tomada.
+
+### Nivel 2 — Media
+
+7. 🟠 **[2] Campos obligatorios**: leyenda de obligatorios + validación real por módulo. Detalle acordado:
+   - Usuarios: nombre, email, rol, estado y contraseña (esta última solo obligatoria en el alta).
+   - Clientes: nombre, email, empresa, estado y tarifa base.
+   - Proyectos: nombre, cliente, estado y tarifa base (**fechas opcionales**).
+   - Tareas: nombre, proyecto, responsable, estado y prioridad (**fechas opcionales**; a futuro, derivar fechas del proyecto de la primera/última tarea, informativo y con opción de aplicar).
+   - Tiempos: proyecto, tarea, fecha, horas/minutos o inicio/fin, y descripción.
+8. 🟠 **[5] Control de cambios**: al pulsar "volver"/"cancelar" con un formulario modificado, preguntar si se descartan los cambios (guard de *dirty form*).
+9. 🟠 **[6] Paginación** en listados, empezando por Tiempos (los registros empiezan a crecer).
+10. 🟠 **[7] Navegación anterior/siguiente** entre registros desde el propio detalle (en la parte superior).
+11. 🟠 **[16] Login más vistoso** (logo del cliente, marca).
+12. 🟠 **[12] Estética del portal de cliente** y mejorar la información mostrada.
+13. ⚪ **[4] Changelog / "Novedades"**: diario de cambios por versión/subversión/revisión para mostrar a los usuarios qué aporta cada release. Enlaza con el versionado automático (ver sección "Versionado y entrega").
+14. ⚪ **Buscador global** en el topbar (línea futura del rediseño; requiere backend de búsqueda).
+15. ⚪ **Modo oscuro** (toggle; los tokens `.dark` ya existen en `globals.css`).
+16. ⚪ **Notificaciones** (campana) en el topbar (línea futura del rediseño; requiere backend de eventos).
+
+### Nivel 3 — Grandes / complejas
+
+17. 🔴 **[10] Revisar el sistema de tarifas** *(prioridad alta pese al esfuerzo; contiene bugs funcionales — valorar adelantarlo)*:
+    - 10.1 No aplica correctamente la tarifa.
+    - 10.2 El selector muestra todas las tarifas; debe filtrar por ámbito **proyecto / cliente / sistema**.
+    - 10.3 Encajar conceptos como desplazamientos, soporte técnico, etc.
+18. 🟠 **[15] Ampliar el dashboard**: más métricas/gráficas, toggle **Semana/Mes** en la gráfica de horas, **tendencia** en los KPIs de proyectos/tareas (counts) y filtros.
+19. 🟠 **[18] Ampliar el soporte IA**: generar cliente, proyecto, tarea y tiempos, y **buscar** cliente/proyecto/tarea/tiempos (hoy el asistente solo registra tiempo).
+20. ⚪ **[14] Importador** de tareas, reportes, etc. (CSV/Excel).
+
+> Nota: varios de estos ítems ya aparecían dispersos en las secciones temáticas de abajo (paginación, búsqueda, estética del portal, versionado automático); esta cola es la vista **accionable y priorizada**, y las secciones temáticas quedan como contexto.
+
+---
+
 ## UI / UX
 
 - Revisar el comportamiento inicial del formulario de usuarios.
