@@ -63,19 +63,17 @@ export default async function PortalReportPage({
   }
 
   return (
-    <PortalShell clientName={report.client.name}>
+    <PortalShell
+      clientName={report.client.name}
+      title={`Reporte: ${formatDate(report.periodStart)} – ${formatDate(report.periodEnd)}`}
+      actions={
+        <Link href="/portal" className={actionButtonClass("back")}>
+          <ArrowLeft className="size-4" />
+          Volver al portal
+        </Link>
+      }
+    >
       <div className="grid gap-6 p-8">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Reporte: {formatDate(report.periodStart)} –{" "}
-            {formatDate(report.periodEnd)}
-          </h1>
-          <Link href="/portal" className={actionButtonClass("back")}>
-            <ArrowLeft className="size-4" />
-            Volver al portal
-          </Link>
-        </header>
-
         <div className="grid gap-4 md:grid-cols-[1fr_2fr]">
           <Card>
             <CardHeader>

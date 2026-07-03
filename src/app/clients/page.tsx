@@ -4,7 +4,6 @@ import Link from "next/link";
 
 import { AlertBanner } from "@/components/feedback/alert-banner";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ClickableRow } from "@/components/data/clickable-row";
@@ -57,20 +56,18 @@ export default async function ClientsPage() {
   });
 
   return (
-    <AppShell>
+    <AppShell
+      title="Clientes"
+      actions={
+        can(role, "create", "clients") ? (
+          <Link href="/clients/new" className={actionButtonClass("create")}>
+            <Plus className="size-4" />
+            Nuevo cliente
+          </Link>
+        ) : null
+      }
+    >
       <div className="grid gap-4 p-8">
-        <PageHeader
-          title="Clientes"
-          actions={
-            can(role, "create", "clients") ? (
-              <Link href="/clients/new" className={actionButtonClass("create")}>
-                <Plus className="size-4" />
-                Nuevo cliente
-              </Link>
-            ) : null
-          }
-        />
-
         {flash ? (
           <AlertBanner
             key={flash.id}

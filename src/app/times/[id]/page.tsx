@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 import { formatHourlyRate } from "@/app/rates/status";
 import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth-guards";
@@ -92,40 +91,38 @@ export default async function TimeDetailPage({ params }: TimeDetailPageProps) {
   const accent = cn("border-l-4", getSectionAccent("times"));
 
   return (
-    <AppShell>
+    <AppShell
+      title={`Tiempo: ${entry.task.title}`}
+      actions={
+        <>
+          <Link href="/times" className={actionButtonClass("back")}>
+            <ArrowLeft className="size-4" />
+            Volver al listado
+          </Link>
+          {canEdit ? (
+            <Link
+              href={`/times/${entry.id}/edit`}
+              className={actionButtonClass("edit")}
+            >
+              <Pencil className="size-4" />
+              Editar
+            </Link>
+          ) : null}
+          {can(role, "delete", "times") ? (
+            <DeleteTimeDialog
+              timeEntryId={entry.id}
+              label={`${entry.task.title} · ${formatDate(entry.workDate)}`}
+            >
+              <button type="button" className={actionButtonClass("delete")}>
+                <Trash2 className="size-4" />
+                Eliminar
+              </button>
+            </DeleteTimeDialog>
+          ) : null}
+        </>
+      }
+    >
       <div className="grid gap-4 p-8">
-        <PageHeader
-          title={`Tiempo: ${entry.task.title}`}
-          actions={
-            <>
-              <Link href="/times" className={actionButtonClass("back")}>
-                <ArrowLeft className="size-4" />
-                Volver al listado
-              </Link>
-              {canEdit ? (
-                <Link
-                  href={`/times/${entry.id}/edit`}
-                  className={actionButtonClass("edit")}
-                >
-                  <Pencil className="size-4" />
-                  Editar
-                </Link>
-              ) : null}
-              {can(role, "delete", "times") ? (
-                <DeleteTimeDialog
-                  timeEntryId={entry.id}
-                  label={`${entry.task.title} · ${formatDate(entry.workDate)}`}
-                >
-                  <button type="button" className={actionButtonClass("delete")}>
-                    <Trash2 className="size-4" />
-                    Eliminar
-                  </button>
-                </DeleteTimeDialog>
-              ) : null}
-            </>
-          }
-        />
-
         <div className="grid gap-4 md:grid-cols-2">
           <Card className={accent}>
             <CardHeader>

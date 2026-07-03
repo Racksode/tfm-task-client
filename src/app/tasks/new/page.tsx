@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 
 import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { can, STAFF_ROLES } from "@/lib/permissions";
@@ -38,18 +37,16 @@ export default async function NewTaskPage() {
   }));
 
   return (
-    <AppShell>
+    <AppShell
+      title="Nueva tarea"
+      actions={
+        <Link href="/tasks" className={actionButtonClass("back")}>
+          <ArrowLeft className="size-4" />
+          Volver al listado
+        </Link>
+      }
+    >
       <div className="grid gap-6 p-8">
-        <PageHeader
-          title="Nueva tarea"
-          actions={
-            <Link href="/tasks" className={actionButtonClass("back")}>
-              <ArrowLeft className="size-4" />
-              Volver al listado
-            </Link>
-          }
-        />
-
         <TaskForm
           action={createTask}
           projects={projectOptions}

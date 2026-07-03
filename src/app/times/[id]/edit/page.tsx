@@ -5,7 +5,6 @@ import { notFound, redirect } from "next/navigation";
 
 import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { can, isAdmin } from "@/lib/permissions";
@@ -129,38 +128,36 @@ export default async function EditTimePage({ params }: EditTimePageProps) {
   };
 
   return (
-    <AppShell>
+    <AppShell
+      title={`Tiempo: ${entry.task.title}`}
+      actions={
+        <>
+          <Link href="/times" className={actionButtonClass("back")}>
+            <ArrowLeft className="size-4" />
+            Volver al listado
+          </Link>
+          <Link
+            href={`/times/${entry.id}`}
+            className={actionButtonClass("view")}
+          >
+            <Eye className="size-4" />
+            Ver detalles
+          </Link>
+          {can(role, "delete", "times") ? (
+            <DeleteTimeDialog
+              timeEntryId={entry.id}
+              label={entry.task.title}
+            >
+              <button type="button" className={actionButtonClass("delete")}>
+                <Trash2 className="size-4" />
+                Eliminar
+              </button>
+            </DeleteTimeDialog>
+          ) : null}
+        </>
+      }
+    >
       <div className="grid gap-4 p-8">
-        <PageHeader
-          title={`Tiempo: ${entry.task.title}`}
-          actions={
-            <>
-              <Link href="/times" className={actionButtonClass("back")}>
-                <ArrowLeft className="size-4" />
-                Volver al listado
-              </Link>
-              <Link
-                href={`/times/${entry.id}`}
-                className={actionButtonClass("view")}
-              >
-                <Eye className="size-4" />
-                Ver detalles
-              </Link>
-              {can(role, "delete", "times") ? (
-                <DeleteTimeDialog
-                  timeEntryId={entry.id}
-                  label={entry.task.title}
-                >
-                  <button type="button" className={actionButtonClass("delete")}>
-                    <Trash2 className="size-4" />
-                    Eliminar
-                  </button>
-                </DeleteTimeDialog>
-              ) : null}
-            </>
-          }
-        />
-
         <TimeForm
           action={updateTimeEntry}
           projects={projectOptions}

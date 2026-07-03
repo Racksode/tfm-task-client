@@ -89,17 +89,12 @@ export default async function PortalPage() {
   ]);
 
   return (
-    <PortalShell clientName={client?.name}>
+    <PortalShell
+      clientName={client?.name}
+      title={`Hola${session.user.name ? `, ${session.user.name}` : ""}`}
+      subtitle="Estado de los trabajos compartidos contigo y reportes disponibles."
+    >
       <div className="grid gap-6 p-8">
-        <div className="grid gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Hola{session.user.name ? `, ${session.user.name}` : ""}
-          </h1>
-          <p className="text-muted-foreground">
-            Estado de los trabajos compartidos contigo y reportes disponibles.
-          </p>
-        </div>
-
         <Card>
           <CardHeader>
             <CardTitle>Proyectos</CardTitle>

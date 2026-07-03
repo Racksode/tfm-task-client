@@ -26,30 +26,46 @@ type NavItem = {
   section: Section;
 };
 
+type NavBlock = {
+  /** Rótulo del bloque; solo se pinta si el bloque tiene items visibles. */
+  label?: string;
+  items: NavItem[];
+};
+
 // Bloques de navegación (se separan visualmente). Las secciones de negocio
 // se añadirán a su bloque a medida que se implementen los módulos.
-const BLOCKS: NavItem[][] = [
-  [{ href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, section: "dashboard" }],
-  [
-    { href: "/clients", label: "Clientes", icon: Building2, section: "clients" },
-    { href: "/projects", label: "Proyectos", icon: FolderKanban, section: "projects" },
-    { href: "/tasks", label: "Tareas", icon: ListChecks, section: "tasks" },
-    { href: "/times", label: "Tiempos", icon: Clock, section: "times" },
-    { href: "/reports", label: "Reportes", icon: FileText, section: "reports" },
-    { href: "/assistant", label: "Asistente IA", icon: Sparkles, section: "assistant" },
-  ],
-  [
-    { href: "/users", label: "Usuarios", icon: Users, section: "users" },
-    { href: "/rates", label: "Tarifas", icon: Coins, section: "rates" },
-  ],
+const BLOCKS: NavBlock[] = [
+  {
+    items: [
+      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, section: "dashboard" },
+    ],
+  },
+  {
+    items: [
+      { href: "/clients", label: "Clientes", icon: Building2, section: "clients" },
+      { href: "/projects", label: "Proyectos", icon: FolderKanban, section: "projects" },
+      { href: "/tasks", label: "Tareas", icon: ListChecks, section: "tasks" },
+      { href: "/times", label: "Tiempos", icon: Clock, section: "times" },
+      { href: "/reports", label: "Reportes", icon: FileText, section: "reports" },
+      { href: "/assistant", label: "Asistente IA", icon: Sparkles, section: "assistant" },
+    ],
+  },
+  {
+    label: "Administración",
+    items: [
+      { href: "/users", label: "Usuarios", icon: Users, section: "users" },
+      { href: "/rates", label: "Tarifas", icon: Coins, section: "rates" },
+    ],
+  },
 ];
 
 export function Nav({ role }: { role: UserRole }) {
   const pathname = usePathname();
 
-  const blocks = BLOCKS.map((block) =>
-    block.filter((item) => can(role, "view", item.section)),
-  ).filter((block) => block.length > 0);
+  const blocks = BLOCKS.map((block) => ({
+    ...block,
+    items: block.items.filter((item) => can(role, "view", item.section)),
+  })).filter((block) => block.items.length > 0);
 
   return (
     <nav className="grid gap-4" aria-label="Secciones">
@@ -57,11 +73,16 @@ export function Nav({ role }: { role: UserRole }) {
         <div
           key={index}
           className={cn(
-            "grid gap-1",
+            "grid gap-0.5",
             index > 0 && "border-t border-sidebar-border pt-4",
           )}
         >
-          {block.map((item) => {
+          {block.label ? (
+            <p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-widest text-sidebar-foreground/40">
+              {block.label}
+            </p>
+          ) : null}
+          {block.items.map((item) => {
             const active =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
             const Icon = item.icon;
@@ -72,13 +93,15 @@ export function Nav({ role }: { role: UserRole }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2 rounded-md border-l-2 border-transparent px-3 py-1.5 text-sm font-medium text-sidebar-foreground/70 transition-colors",
-                  "hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+                  "flex items-center gap-3 rounded-lg border-l-2 border-transparent px-3 py-2.5 text-sm font-semibold text-sidebar-foreground/60 transition-colors",
+                  "hover:bg-white/5 hover:text-sidebar-foreground",
                   active &&
-                    "border-sidebar-primary bg-sidebar-accent/50 text-sidebar-foreground",
+                    "border-sidebar-primary bg-sidebar-primary/20 font-bold text-sidebar-foreground",
                 )}
               >
-                <Icon className="size-4 shrink-0" />
+                <Icon
+                  className={cn("size-5 shrink-0", active && "text-teal-300")}
+                />
                 {item.label}
               </Link>
             );

@@ -56,7 +56,16 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <main className="flex min-h-svh items-center justify-center p-6">
-      <Card className="w-full max-w-sm">
+      <div className="grid w-full max-w-sm gap-6">
+        <div className="flex flex-col items-center gap-3">
+          <span className="flex size-11 items-center justify-center rounded-[11px] bg-primary text-base font-extrabold text-primary-foreground">
+            TC
+          </span>
+          <span className="text-lg font-extrabold tracking-tight">
+            TFM Task Client
+          </span>
+        </div>
+        <Card className="w-full">
         <CardHeader>
           <CardTitle>Iniciar sesión</CardTitle>
           <CardDescription>Accede con tu email y contraseña.</CardDescription>
@@ -79,7 +88,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             </Button>
           </form>
         </CardContent>
-      </Card>
+        </Card>
+      </div>
     </main>
   );
 }

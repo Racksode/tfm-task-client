@@ -4,7 +4,6 @@ import Link from "next/link";
 
 import { AlertBanner } from "@/components/feedback/alert-banner";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ClickableRow } from "@/components/data/clickable-row";
@@ -20,7 +19,7 @@ import {
 import { requireAdmin } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { readFlash } from "@/lib/flash";
-import { canManageUser } from "@/lib/permissions";
+import { can, canManageUser } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
 import { setUserStatus } from "./actions";
@@ -64,18 +63,18 @@ export default async function UsersPage() {
   });
 
   return (
-    <AppShell>
+    <AppShell
+      title="Usuarios"
+      actions={
+        can(actorRole, "create", "users") ? (
+          <Link href="/users/new" className={actionButtonClass("create")}>
+            <Plus className="size-4" />
+            Nuevo usuario
+          </Link>
+        ) : null
+      }
+    >
       <div className="grid gap-4 p-8">
-        <PageHeader
-          title="Usuarios"
-          actions={
-            <Link href="/users/new" className={actionButtonClass("create")}>
-              <Plus className="size-4" />
-              Nuevo usuario
-            </Link>
-          }
-        />
-
         {flash ? (
           <AlertBanner
             key={flash.id}

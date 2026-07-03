@@ -14,7 +14,6 @@ import type { ReactNode } from "react";
 
 import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth-guards";
@@ -95,70 +94,68 @@ export default async function ReportDetailPage({ params }: ReportDetailPageProps
   const isReviewed = report.status === ReportStatus.REVIEWED;
 
   return (
-    <AppShell>
-      <div className="grid gap-4 p-8">
-        <PageHeader
-          title={`Reporte: ${report.client.name}`}
-          actions={
+    <AppShell
+      title={`Reporte: ${report.client.name}`}
+      actions={
+        <>
+          <Link href="/reports" className={actionButtonClass("back")}>
+            <ArrowLeft className="size-4" />
+            Volver al listado
+          </Link>
+          {canUpdate ? (
             <>
-              <Link href="/reports" className={actionButtonClass("back")}>
-                <ArrowLeft className="size-4" />
-                Volver al listado
+              <form action={recalcReport}>
+                <input type="hidden" name="reportId" value={report.id} />
+                <button type="submit" className={actionButtonClass("view")}>
+                  <RefreshCw className="size-4" />
+                  Recalcular
+                </button>
+              </form>
+              <form action={setReportReviewed}>
+                <input type="hidden" name="reportId" value={report.id} />
+                <input
+                  type="hidden"
+                  name="reviewed"
+                  value={isReviewed ? "false" : "true"}
+                />
+                <button type="submit" className={actionButtonClass("create")}>
+                  {isReviewed ? (
+                    <>
+                      <RotateCcw className="size-4" />
+                      Reabrir
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="size-4" />
+                      Marcar revisado
+                    </>
+                  )}
+                </button>
+              </form>
+              <Link
+                href={`/reports/${report.id}/edit`}
+                className={actionButtonClass("edit")}
+              >
+                <Pencil className="size-4" />
+                Editar
               </Link>
-              {canUpdate ? (
-                <>
-                  <form action={recalcReport}>
-                    <input type="hidden" name="reportId" value={report.id} />
-                    <button type="submit" className={actionButtonClass("view")}>
-                      <RefreshCw className="size-4" />
-                      Recalcular
-                    </button>
-                  </form>
-                  <form action={setReportReviewed}>
-                    <input type="hidden" name="reportId" value={report.id} />
-                    <input
-                      type="hidden"
-                      name="reviewed"
-                      value={isReviewed ? "false" : "true"}
-                    />
-                    <button type="submit" className={actionButtonClass("create")}>
-                      {isReviewed ? (
-                        <>
-                          <RotateCcw className="size-4" />
-                          Reabrir
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle2 className="size-4" />
-                          Marcar revisado
-                        </>
-                      )}
-                    </button>
-                  </form>
-                  <Link
-                    href={`/reports/${report.id}/edit`}
-                    className={actionButtonClass("edit")}
-                  >
-                    <Pencil className="size-4" />
-                    Editar
-                  </Link>
-                </>
-              ) : null}
-              {can(role, "delete", "reports") ? (
-                <DeleteReportDialog
-                  reportId={report.id}
-                  label={`${report.client.name} · ${formatDate(report.periodEnd)}`}
-                >
-                  <button type="button" className={actionButtonClass("delete")}>
-                    <Trash2 className="size-4" />
-                    Eliminar
-                  </button>
-                </DeleteReportDialog>
-              ) : null}
             </>
-          }
-        />
-
+          ) : null}
+          {can(role, "delete", "reports") ? (
+            <DeleteReportDialog
+              reportId={report.id}
+              label={`${report.client.name} · ${formatDate(report.periodEnd)}`}
+            >
+              <button type="button" className={actionButtonClass("delete")}>
+                <Trash2 className="size-4" />
+                Eliminar
+              </button>
+            </DeleteReportDialog>
+          ) : null}
+        </>
+      }
+    >
+      <div className="grid gap-4 p-8">
         <div className="grid gap-4 md:grid-cols-2">
           <Card className={accent}>
             <CardHeader>

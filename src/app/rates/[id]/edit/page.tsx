@@ -4,7 +4,6 @@ import { notFound, redirect } from "next/navigation";
 
 import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { can } from "@/lib/permissions";
@@ -76,35 +75,33 @@ export default async function EditRatePage({ params }: EditRatePageProps) {
   };
 
   return (
-    <AppShell>
+    <AppShell
+      title={`Tarifa: ${rate.name}`}
+      actions={
+        <>
+          <Link href="/rates" className={actionButtonClass("back")}>
+            <ArrowLeft className="size-4" />
+            Volver al listado
+          </Link>
+          <Link
+            href={`/rates/${rate.id}`}
+            className={actionButtonClass("view")}
+          >
+            <Eye className="size-4" />
+            Ver detalles
+          </Link>
+          {can(role, "delete", "rates") ? (
+            <DeleteRateDialog rateId={rate.id} label={rate.name}>
+              <button type="button" className={actionButtonClass("delete")}>
+                <Trash2 className="size-4" />
+                Eliminar
+              </button>
+            </DeleteRateDialog>
+          ) : null}
+        </>
+      }
+    >
       <div className="grid gap-4 p-8">
-        <PageHeader
-          title={`Tarifa: ${rate.name}`}
-          actions={
-            <>
-              <Link href="/rates" className={actionButtonClass("back")}>
-                <ArrowLeft className="size-4" />
-                Volver al listado
-              </Link>
-              <Link
-                href={`/rates/${rate.id}`}
-                className={actionButtonClass("view")}
-              >
-                <Eye className="size-4" />
-                Ver detalles
-              </Link>
-              {can(role, "delete", "rates") ? (
-                <DeleteRateDialog rateId={rate.id} label={rate.name}>
-                  <button type="button" className={actionButtonClass("delete")}>
-                    <Trash2 className="size-4" />
-                    Eliminar
-                  </button>
-                </DeleteRateDialog>
-              ) : null}
-            </>
-          }
-        />
-
         <RateForm
           action={updateRate}
           clients={clientOptions}

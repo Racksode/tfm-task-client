@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 
 import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -70,40 +69,40 @@ export default async function UserDetailPage({ params }: UserDetailPageProps) {
   const manageable = canManageUser(session.user.role, user.role);
   const isSelf = user.id === session.user.id;
 
-  return (
-    <AppShell>
-      <div className="grid gap-4 p-8">
-        <PageHeader
-          title={`Usuario: ${user.name}`}
-          actions={
-            <>
-              <Link href="/users" className={actionButtonClass("back")}>
-                <ArrowLeft className="size-4" />
-                Volver al listado
-              </Link>
-              {manageable ? (
-                <Link
-                  href={`/users/${user.id}/edit`}
-                  className={actionButtonClass("edit")}
-                >
-                  <Pencil className="size-4" />
-                  Editar
-                </Link>
-              ) : null}
-              {manageable && !isSelf ? (
-                <DeleteUserDialog userId={user.id} userName={user.name}>
-                  <button type="button" className={actionButtonClass("delete")}>
-                    <Trash2 className="size-4" />
-                    Eliminar
-                  </button>
-                </DeleteUserDialog>
-              ) : null}
-            </>
-          }
-        />
+  const accent = cn("border-l-4", getSectionAccent("users"));
 
+  return (
+    <AppShell
+      title={`Usuario: ${user.name}`}
+      actions={
+        <>
+          <Link href="/users" className={actionButtonClass("back")}>
+            <ArrowLeft className="size-4" />
+            Volver al listado
+          </Link>
+          {manageable ? (
+            <Link
+              href={`/users/${user.id}/edit`}
+              className={actionButtonClass("edit")}
+            >
+              <Pencil className="size-4" />
+              Editar
+            </Link>
+          ) : null}
+          {manageable && !isSelf ? (
+            <DeleteUserDialog userId={user.id} userName={user.name}>
+              <button type="button" className={actionButtonClass("delete")}>
+                <Trash2 className="size-4" />
+                Eliminar
+              </button>
+            </DeleteUserDialog>
+          ) : null}
+        </>
+      }
+    >
+      <div className="grid gap-4 p-8">
         <div className="grid gap-4 md:grid-cols-2">
-          <Card className={cn("border-l-4", getSectionAccent("users"))}>
+          <Card className={accent}>
             <CardHeader>
               <CardTitle>Información principal</CardTitle>
             </CardHeader>
@@ -130,7 +129,7 @@ export default async function UserDetailPage({ params }: UserDetailPageProps) {
             </CardContent>
           </Card>
 
-          <Card className={cn("border-l-4", getSectionAccent("users"))}>
+          <Card className={accent}>
             <CardHeader>
               <CardTitle>Datos de grabación</CardTitle>
             </CardHeader>

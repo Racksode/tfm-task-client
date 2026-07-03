@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 
 import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -74,37 +73,35 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
   const accent = cn("border-l-4", getSectionAccent("clients"));
 
   return (
-    <AppShell>
+    <AppShell
+      title={`Cliente: ${client.name}`}
+      actions={
+        <>
+          <Link href="/clients" className={actionButtonClass("back")}>
+            <ArrowLeft className="size-4" />
+            Volver al listado
+          </Link>
+          {can(role, "update", "clients") ? (
+            <Link
+              href={`/clients/${client.id}/edit`}
+              className={actionButtonClass("edit")}
+            >
+              <Pencil className="size-4" />
+              Editar
+            </Link>
+          ) : null}
+          {can(role, "delete", "clients") ? (
+            <DeleteClientDialog clientId={client.id} clientName={client.name}>
+              <button type="button" className={actionButtonClass("delete")}>
+                <Trash2 className="size-4" />
+                Eliminar
+              </button>
+            </DeleteClientDialog>
+          ) : null}
+        </>
+      }
+    >
       <div className="grid gap-4 p-8">
-        <PageHeader
-          title={`Cliente: ${client.name}`}
-          actions={
-            <>
-              <Link href="/clients" className={actionButtonClass("back")}>
-                <ArrowLeft className="size-4" />
-                Volver al listado
-              </Link>
-              {can(role, "update", "clients") ? (
-                <Link
-                  href={`/clients/${client.id}/edit`}
-                  className={actionButtonClass("edit")}
-                >
-                  <Pencil className="size-4" />
-                  Editar
-                </Link>
-              ) : null}
-              {can(role, "delete", "clients") ? (
-                <DeleteClientDialog clientId={client.id} clientName={client.name}>
-                  <button type="button" className={actionButtonClass("delete")}>
-                    <Trash2 className="size-4" />
-                    Eliminar
-                  </button>
-                </DeleteClientDialog>
-              ) : null}
-            </>
-          }
-        />
-
         <div className="grid gap-4 md:grid-cols-2">
           <Card className={accent}>
             <CardHeader>
