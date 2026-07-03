@@ -10,24 +10,24 @@ Desarrollar una aplicación web que permita gestionar clientes, proyectos y tare
 
 El estado vivo y el "handoff" para retomar desde cualquier equipo están en [docs/estado-proyecto.md](docs/estado-proyecto.md).
 
-El proyecto tiene la documentación funcional/UX cerrada, el rework de acceso y usuarios completado (login propio con redirección por rol, roles `SUPERADMIN/ADMIN/INTERNAL/CLIENT`, auditoría y mensajes), **seis módulos de negocio implementados** — Client (`/clients`), Project (`/projects`), Task (`/tasks`), Tiempos (`/times`, registro manual + cronómetro start/stop), Tarifas (`/rates`, solo ADMIN+) y Reportes (`/reports`, agregación de horas/coste por periodo, resumen con IA) — y el **portal de cliente** (`/portal`) y el **dashboard** (`/dashboard`) implementados.
+El proyecto tiene la documentación funcional/UX cerrada, el rework de acceso y usuarios completado (login propio con redirección por rol, roles `SUPERADMIN/ADMIN/INTERNAL/CLIENT`, auditoría y mensajes), **seis módulos de negocio implementados** — Client (`/clients`), Project (`/projects`), Task (`/tasks`), Tiempos (`/times`, registro manual + cronómetro start/stop), Tarifas (`/rates`, solo ADMIN+) y Reportes (`/reports`, agregación de horas/coste por periodo, resumen con IA) — el **portal de cliente** (`/portal`), el **dashboard** (`/dashboard`) y el **Asistente IA** (`/assistant`, PoC de lenguaje natural con confirmación) implementados.
 
 ```text
 Fase actual: Fase 4 - Implementación del MVP
-Punto actual: módulos de negocio, portal de cliente y dashboard implementados
-Versión: 1.14.0
+Punto actual: módulos de negocio, portal de cliente, dashboard y Asistente IA implementados
+Versión: 1.15.0
 ```
 
 Último hito completado:
 
 ```text
-Total por proyecto: el detalle de proyecto lista los registros de tiempo de sus tareas (fecha, duración, tarea y coste) con total de horas y coste estimado.
+Asistente IA (/assistant): interpretación de instrucciones en lenguaje natural (IA real o simulada) con propuesta estructurada, confirmación explícita antes de registrar el tiempo y traza AiUsage completa.
 ```
 
 Próximo paso:
 
 ```text
-Prueba conceptual de lenguaje natural (pantalla "Asistente IA"). Mejoras futuras anotadas: tarifas automáticas por horario (Opción C), export PDF del reporte y pulido estético del portal.
+Mejoras futuras anotadas: tarifas automáticas por horario (Opción C), export PDF del reporte y pulido estético del portal.
 ```
 
 Referencia de planificación:
