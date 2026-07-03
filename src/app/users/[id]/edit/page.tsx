@@ -4,7 +4,6 @@ import { notFound, redirect } from "next/navigation";
 
 import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { requireAdmin } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { canManageUser } from "@/lib/permissions";
@@ -51,35 +50,33 @@ export default async function EditUserPage({ params }: EditUserPageProps) {
   const canDelete = user.id !== session.user.id;
 
   return (
-    <AppShell>
+    <AppShell
+      title={`Usuario: ${user.name}`}
+      actions={
+        <>
+          <Link href="/users" className={actionButtonClass("back")}>
+            <ArrowLeft className="size-4" />
+            Volver al listado
+          </Link>
+          <Link
+            href={`/users/${user.id}`}
+            className={actionButtonClass("view")}
+          >
+            <Eye className="size-4" />
+            Ver detalles
+          </Link>
+          {canDelete ? (
+            <DeleteUserDialog userId={user.id} userName={user.name}>
+              <button type="button" className={actionButtonClass("delete")}>
+                <Trash2 className="size-4" />
+                Eliminar
+              </button>
+            </DeleteUserDialog>
+          ) : null}
+        </>
+      }
+    >
       <div className="grid gap-4 p-8">
-        <PageHeader
-          title={`Usuario: ${user.name}`}
-          actions={
-            <>
-              <Link href="/users" className={actionButtonClass("back")}>
-                <ArrowLeft className="size-4" />
-                Volver al listado
-              </Link>
-              <Link
-                href={`/users/${user.id}`}
-                className={actionButtonClass("view")}
-              >
-                <Eye className="size-4" />
-                Ver detalles
-              </Link>
-              {canDelete ? (
-                <DeleteUserDialog userId={user.id} userName={user.name}>
-                  <button type="button" className={actionButtonClass("delete")}>
-                    <Trash2 className="size-4" />
-                    Eliminar
-                  </button>
-                </DeleteUserDialog>
-              ) : null}
-            </>
-          }
-        />
-
         <UserForm
           action={updateUser}
           clients={clients}

@@ -5,7 +5,6 @@ import { ClickableRow } from "@/components/data/clickable-row";
 import { actionButtonClass, iconActionClass } from "@/components/data/icon-action";
 import { AlertBanner } from "@/components/feedback/alert-banner";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
@@ -56,20 +55,18 @@ export default async function ReportsPage() {
   });
 
   return (
-    <AppShell>
+    <AppShell
+      title="Reportes"
+      actions={
+        can(role, "create", "reports") ? (
+          <Link href="/reports/new" className={actionButtonClass("create")}>
+            <Plus className="size-4" />
+            Nuevo reporte
+          </Link>
+        ) : null
+      }
+    >
       <div className="grid gap-4 p-8">
-        <PageHeader
-          title="Reportes"
-          actions={
-            can(role, "create", "reports") ? (
-              <Link href="/reports/new" className={actionButtonClass("create")}>
-                <Plus className="size-4" />
-                Nuevo reporte
-              </Link>
-            ) : null
-          }
-        />
-
         {flash ? (
           <AlertBanner
             key={flash.id}

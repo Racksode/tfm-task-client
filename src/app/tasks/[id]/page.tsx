@@ -6,7 +6,6 @@ import type { ReactNode } from "react";
 
 import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -108,70 +107,68 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
   const accent = cn("border-l-4", getSectionAccent("tasks"));
 
   return (
-    <AppShell>
+    <AppShell
+      title={`Tarea: ${task.title}`}
+      actions={
+        <>
+          <Link href="/tasks" className={actionButtonClass("back")}>
+            <ArrowLeft className="size-4" />
+            Volver al listado
+          </Link>
+          {can(role, "create", "times") ? (
+            isRunningThisTask ? (
+              <form action={stopTimer}>
+                <button
+                  type="submit"
+                  className={actionButtonClass("deactivate")}
+                >
+                  <Square className="size-4" />
+                  Detener cronómetro
+                </button>
+              </form>
+            ) : (
+              <form action={startTimer}>
+                <input type="hidden" name="taskId" value={task.id} />
+                <button
+                  type="submit"
+                  className={actionButtonClass("activate")}
+                >
+                  <Play className="size-4" />
+                  Iniciar cronómetro
+                </button>
+              </form>
+            )
+          ) : null}
+          {can(role, "create", "times") ? (
+            <Link
+              href={`/times/new?taskId=${task.id}`}
+              className={actionButtonClass("create")}
+            >
+              <Clock className="size-4" />
+              Registrar tiempo
+            </Link>
+          ) : null}
+          {can(role, "update", "tasks") ? (
+            <Link
+              href={`/tasks/${task.id}/edit`}
+              className={actionButtonClass("edit")}
+            >
+              <Pencil className="size-4" />
+              Editar
+            </Link>
+          ) : null}
+          {can(role, "delete", "tasks") ? (
+            <DeleteTaskDialog taskId={task.id} taskTitle={task.title}>
+              <button type="button" className={actionButtonClass("delete")}>
+                <Trash2 className="size-4" />
+                Eliminar
+              </button>
+            </DeleteTaskDialog>
+          ) : null}
+        </>
+      }
+    >
       <div className="grid gap-4 p-8">
-        <PageHeader
-          title={`Tarea: ${task.title}`}
-          actions={
-            <>
-              <Link href="/tasks" className={actionButtonClass("back")}>
-                <ArrowLeft className="size-4" />
-                Volver al listado
-              </Link>
-              {can(role, "create", "times") ? (
-                isRunningThisTask ? (
-                  <form action={stopTimer}>
-                    <button
-                      type="submit"
-                      className={actionButtonClass("deactivate")}
-                    >
-                      <Square className="size-4" />
-                      Detener cronómetro
-                    </button>
-                  </form>
-                ) : (
-                  <form action={startTimer}>
-                    <input type="hidden" name="taskId" value={task.id} />
-                    <button
-                      type="submit"
-                      className={actionButtonClass("activate")}
-                    >
-                      <Play className="size-4" />
-                      Iniciar cronómetro
-                    </button>
-                  </form>
-                )
-              ) : null}
-              {can(role, "create", "times") ? (
-                <Link
-                  href={`/times/new?taskId=${task.id}`}
-                  className={actionButtonClass("create")}
-                >
-                  <Clock className="size-4" />
-                  Registrar tiempo
-                </Link>
-              ) : null}
-              {can(role, "update", "tasks") ? (
-                <Link
-                  href={`/tasks/${task.id}/edit`}
-                  className={actionButtonClass("edit")}
-                >
-                  <Pencil className="size-4" />
-                  Editar
-                </Link>
-              ) : null}
-              {can(role, "delete", "tasks") ? (
-                <DeleteTaskDialog taskId={task.id} taskTitle={task.title}>
-                  <button type="button" className={actionButtonClass("delete")}>
-                    <Trash2 className="size-4" />
-                    Eliminar
-                  </button>
-                </DeleteTaskDialog>
-              ) : null}
-            </>
-          }
-        />
-
         <div className="grid gap-4 md:grid-cols-2">
           <Card className={accent}>
             <CardHeader>

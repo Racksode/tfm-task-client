@@ -4,7 +4,6 @@ import { notFound, redirect } from "next/navigation";
 
 import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { can, STAFF_ROLES } from "@/lib/permissions";
@@ -73,35 +72,33 @@ export default async function EditTaskPage({ params }: EditTaskPageProps) {
   };
 
   return (
-    <AppShell>
+    <AppShell
+      title={`Tarea: ${task.title}`}
+      actions={
+        <>
+          <Link href="/tasks" className={actionButtonClass("back")}>
+            <ArrowLeft className="size-4" />
+            Volver al listado
+          </Link>
+          <Link
+            href={`/tasks/${task.id}`}
+            className={actionButtonClass("view")}
+          >
+            <Eye className="size-4" />
+            Ver detalles
+          </Link>
+          {can(role, "delete", "tasks") ? (
+            <DeleteTaskDialog taskId={task.id} taskTitle={task.title}>
+              <button type="button" className={actionButtonClass("delete")}>
+                <Trash2 className="size-4" />
+                Eliminar
+              </button>
+            </DeleteTaskDialog>
+          ) : null}
+        </>
+      }
+    >
       <div className="grid gap-4 p-8">
-        <PageHeader
-          title={`Tarea: ${task.title}`}
-          actions={
-            <>
-              <Link href="/tasks" className={actionButtonClass("back")}>
-                <ArrowLeft className="size-4" />
-                Volver al listado
-              </Link>
-              <Link
-                href={`/tasks/${task.id}`}
-                className={actionButtonClass("view")}
-              >
-                <Eye className="size-4" />
-                Ver detalles
-              </Link>
-              {can(role, "delete", "tasks") ? (
-                <DeleteTaskDialog taskId={task.id} taskTitle={task.title}>
-                  <button type="button" className={actionButtonClass("delete")}>
-                    <Trash2 className="size-4" />
-                    Eliminar
-                  </button>
-                </DeleteTaskDialog>
-              ) : null}
-            </>
-          }
-        />
-
         <TaskForm
           action={updateTask}
           projects={projectOptions}

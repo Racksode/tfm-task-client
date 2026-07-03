@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 
 import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { can } from "@/lib/permissions";
@@ -72,18 +71,16 @@ export default async function NewTimePage({ searchParams }: NewTimePageProps) {
   }));
 
   return (
-    <AppShell>
+    <AppShell
+      title="Registrar tiempo"
+      actions={
+        <Link href="/times" className={actionButtonClass("back")}>
+          <ArrowLeft className="size-4" />
+          Volver al listado
+        </Link>
+      }
+    >
       <div className="grid gap-6 p-8">
-        <PageHeader
-          title="Registrar tiempo"
-          actions={
-            <Link href="/times" className={actionButtonClass("back")}>
-              <ArrowLeft className="size-4" />
-              Volver al listado
-            </Link>
-          }
-        />
-
         <TimeForm
           action={createTimeEntry}
           projects={projectOptions}

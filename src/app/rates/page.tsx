@@ -9,7 +9,6 @@ import {
 } from "@/components/data/icon-action";
 import { AlertBanner } from "@/components/feedback/alert-banner";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
@@ -64,20 +63,18 @@ export default async function RatesPage() {
   });
 
   return (
-    <AppShell>
+    <AppShell
+      title="Tarifas"
+      actions={
+        can(role, "create", "rates") ? (
+          <Link href="/rates/new" className={actionButtonClass("create")}>
+            <Plus className="size-4" />
+            Nueva tarifa
+          </Link>
+        ) : null
+      }
+    >
       <div className="grid gap-4 p-8">
-        <PageHeader
-          title="Tarifas"
-          actions={
-            can(role, "create", "rates") ? (
-              <Link href="/rates/new" className={actionButtonClass("create")}>
-                <Plus className="size-4" />
-                Nueva tarifa
-              </Link>
-            ) : null
-          }
-        />
-
         {flash ? (
           <AlertBanner
             key={flash.id}

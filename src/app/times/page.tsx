@@ -6,7 +6,6 @@ import { ClickableRow } from "@/components/data/clickable-row";
 import { actionButtonClass, iconActionClass } from "@/components/data/icon-action";
 import { AlertBanner } from "@/components/feedback/alert-banner";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import {
@@ -70,20 +69,18 @@ export default async function TimesPage() {
   );
 
   return (
-    <AppShell>
+    <AppShell
+      title="Tiempos"
+      actions={
+        can(role, "create", "times") ? (
+          <Link href="/times/new" className={actionButtonClass("create")}>
+            <Plus className="size-4" />
+            Registrar tiempo
+          </Link>
+        ) : null
+      }
+    >
       <div className="grid gap-4 p-8">
-        <PageHeader
-          title="Tiempos"
-          actions={
-            can(role, "create", "times") ? (
-              <Link href="/times/new" className={actionButtonClass("create")}>
-                <Plus className="size-4" />
-                Registrar tiempo
-              </Link>
-            ) : null
-          }
-        />
-
         {flash ? (
           <AlertBanner
             key={flash.id}

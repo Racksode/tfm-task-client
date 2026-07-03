@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { AlertBanner } from "@/components/feedback/alert-banner";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageHeader } from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ClickableRow } from "@/components/data/clickable-row";
@@ -55,20 +54,18 @@ export default async function TasksPage() {
   });
 
   return (
-    <AppShell>
+    <AppShell
+      title="Tareas"
+      actions={
+        can(role, "create", "tasks") ? (
+          <Link href="/tasks/new" className={actionButtonClass("create")}>
+            <Plus className="size-4" />
+            Nueva tarea
+          </Link>
+        ) : null
+      }
+    >
       <div className="grid gap-4 p-8">
-        <PageHeader
-          title="Tareas"
-          actions={
-            can(role, "create", "tasks") ? (
-              <Link href="/tasks/new" className={actionButtonClass("create")}>
-                <Plus className="size-4" />
-                Nueva tarea
-              </Link>
-            ) : null
-          }
-        />
-
         {flash ? (
           <AlertBanner
             key={flash.id}
