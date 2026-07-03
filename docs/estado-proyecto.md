@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Punto único para retomar el trabajo desde cualquier equipo.
 > Se actualiza al cerrar cada sesión/PR (ver checklist al final).
-> Última actualización: 2026-07-03 (o) — total por proyecto.
+> Última actualización: 2026-07-03 (o) — total por proyecto y Asistente IA.
 
 ## Cómo ponerse al día (equipo nuevo o nueva sesión)
 
@@ -17,7 +17,7 @@
 
 ## Estado actual
 
-- Versión: **1.14.0**.
+- Versión: **1.15.0**.
 - Documentación funcional/UX cerrada (`docs/10`–`docs/14`).
 - Base técnica: Next.js (App Router) + TypeScript + Prisma + PostgreSQL + Auth.js. UI con Tailwind + shadcn.
 - Acceso: login propio (`/login`), redirección por rol en `/`, `requireSession`/`requireStaff`/`requireAdmin` (`src/lib/auth-guards.ts`).
@@ -30,6 +30,7 @@
 - Módulo **Reportes implementado** (`/reports`, sección de negocio `INTERNAL+`): sexto módulo. Alta por **cliente** (+ proyecto opcional, en cascada) y **periodo**; al guardar/recalcular **agrega y congela** horas (`totalHours`) y coste (`estimatedCost`) de los `TimeEntry` del ámbito cuyo `workDate` cae en el periodo (excluye el cronómetro en curso). `functionalSummary` interno, flujo `DRAFT`→`GENERATED`→`REVIEWED` (acciones revisar/reabrir, con revisor) y `visibleToClient`. **Resumen para el cliente con IA (PR2)**: acción "Generar/Regenerar resumen" → `aiSummary` + estado `GENERATED` + traza `AiUsage` (regenerar un reporte ya `REVIEWED` descarta la revisión previa —`reviewedAt`/`reviewerId` a `null`— para no mostrar un revisor obsoleto; y si los tiempos del periodo han cambiado desde el último cálculo la generación se **bloquea** y pide recalcular primero —no se re-congela en silencio—, detectando tanto un cambio de **totales** como de **contenido con totales iguales** (cualquier registro del ámbito —o su **tarea**, p. ej. movida de proyecto o renombrada— modificado tras `snapshotAt`, sello del último cálculo), v1.11.4); integración **enchufable** (`src/lib/ai.ts`): con `ANTHROPIC_API_KEY` llama a la API de Claude (modelo `AI_MODEL`, por defecto Haiku 4.5), sin ella genera un resumen **simulado** por plantilla. Borrado bloqueado si tiene `AiUsage`. La detección de contenido añadió `Report.snapshotAt` (migración `add_report_snapshot_at`).
 - Módulo **Portal de cliente implementado** (`/portal`, rol `CLIENT`, guard `requireClient`): séptimo bloque. Vista única de **solo lectura** con los proyectos `visibleToClient` del cliente y sus tareas `visibleToClient` (estado + **horas agregadas** por tarea, excluyendo el cronómetro en curso), y los **reportes** `visibleToClient` (periodo, horas y `aiSummary` en `/portal/reports/[id]`; acceso ajeno u oculto → 404). **Sin coste (€) ni notas internas** (RN-17): el cliente ve horas, no euros. Shell propio ligero (`PortalShell`, sin menú lateral). `permissions.ts` sin cambios y sin migración. Plan en `docs/planes/30-portal-cliente.md`.
 - **Dashboard implementado** (`/dashboard`, staff): panel operativo con 4 KPIs del mes en curso (horas y coste estimado —mismo criterio de agregación que reportes—, proyectos activos, tareas abiertas), cronómetro en curso del usuario, reportes recientes y tareas en progreso. **Sin gráficas ni filtros**: el dashboard estadístico está clasificado como aplazable en los RF y queda como mejora futura. Plan en `docs/planes/31-dashboard.md`.
+- **Asistente IA implementado** (`/assistant`, sección de negocio `INTERNAL+`, v1.15.0): PoC de lenguaje natural (docs/05 §2.3, CU-12). Única acción soportada: **registrar tiempo** — la instrucción se interpreta (IA real con `ANTHROPIC_API_KEY` exigiendo JSON estricto, o intérprete **simulado** por regex sin key), se resuelve la tarea contra la BD (hasta 5 candidatas en selector) y se muestra una **propuesta revisable**; solo al **confirmar** se registra, reutilizando `createTimeEntry` (validación, permisos y tarifa por defecto con snapshot). Traza `AiUsage` completa: `GENERATED` al interpretar, `ERROR` si la IA falla, `REVIEWED` al confirmar, `DISCARDED` al descartar. Sin migración. Plan en `docs/planes/32-asistente-ia.md`.
 
 ## Decisiones / convenciones en vigor
 
@@ -51,13 +52,13 @@
 
 ## Siguientes pasos (hoja de ruta priorizada)
 
-Reportes (planes 29), **Portal de cliente** (v1.12.0, plan 30), **Dashboard** (v1.13.0, plan 31) y **Total por proyecto** (v1.14.0, sin plan propio — heredero del plan 28; histórico `43-total-por-proyecto.md`) **cerrados**. Los fixes de revisión v1.11.1–1.11.4 también mergeados.
+Reportes (planes 29), **Portal de cliente** (v1.12.0, plan 30), **Dashboard** (v1.13.0, plan 31), **Total por proyecto** (v1.14.0, sin plan propio — heredero del plan 28; histórico `43-total-por-proyecto.md`) y **Asistente IA** (v1.15.0, plan 32, histórico `44-asistente-ia.md`) **cerrados**. Los fixes de revisión v1.11.1–1.11.4 también mergeados.
 
-Pendiente, por prioridad sugerida (actualizado el 2026-07-03):
+Con esto, la hoja de ruta funcional del MVP queda **completa**. Pendiente, por prioridad sugerida (actualizado el 2026-07-03):
 
-1. **Prueba conceptual de lenguaje natural** (`docs/05-ia.md` §2.3) — pantalla "Asistente IA": interpretar una instrucción en lenguaje natural y devolver una propuesta estructurada (p. ej. registrar tiempo) **con confirmación** antes de ejecutar. Demostración IA adicional; reutiliza `src/lib/ai.ts` y la traza `AiUsage` (`NATURAL_LANGUAGE_INTERPRETATION`).
-2. **Opción C — tarifas automáticas por horario** (mejora futura, ver nota más abajo).
-3. **Exportación a PDF** del reporte (fuera de alcance del plan 29; útil para entregar al cliente).
+1. **Opción C — tarifas automáticas por horario** (mejora futura, ver nota más abajo).
+2. **Exportación a PDF** del reporte (fuera de alcance del plan 29; útil para entregar al cliente).
+3. Pulido estético del portal de cliente (backlog).
 
 > **Mejora futura (Opción C)**: tarifas automáticas por horario (estándar/extra/festivo) con reglas de día/franja/festivo, sugerencia + override y **partición** de registros que cruzan franjas (p. ej. 17:00–19:00 = 1 h estándar + 1 h extra). Anotada para después de que la Opción A funcione.
 

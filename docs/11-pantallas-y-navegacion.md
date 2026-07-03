@@ -42,7 +42,7 @@ El campo **Estado** de cada pantalla refleja la situación real del repositorio 
 | `/time` | Panel de tiempos / tarea activa | `INTERNAL` | CU-07, CU-08 | Pendiente |
 | `/reports` | Listado y generación de reportes | `INTERNAL` | CU-08, CU-09 | Pendiente |
 | `/reports/[id]` | Vista de reporte (con resumen IA) | `INTERNAL` | CU-09, CU-10 | Pendiente |
-| `/assistant` | Prueba de lenguaje natural | `INTERNAL` | CU-12 | Pendiente |
+| `/assistant` | Asistente IA (prueba de lenguaje natural) | `INTERNAL` | CU-12 | Implementado |
 | `/portal` | Área de cliente (proyectos, tareas y reportes visibles) | `CLIENT` | CU-11 | Implementado |
 | `/portal/reports/[id]` | Reporte visible para cliente | `CLIENT` | CU-11 | Implementado |
 
@@ -174,10 +174,11 @@ graph TD
 
 ### 5.10. Asistente de lenguaje natural — `/assistant`
 
-- **Rol**: `INTERNAL`. **CU**: CU-12. **Estado**: Pendiente. Prueba conceptual.
-- **Propósito**: introducir una instrucción en lenguaje natural y obtener una propuesta estructurada.
-- **Contenido**: campo de texto y panel de resultado con la propuesta (sin ejecutar acciones).
-- **Reglas**: RN-18 (no ejecuta acciones), RN-22.
+- **Rol**: `INTERNAL`. **CU**: CU-12. **Estado**: Implementado. Prueba conceptual.
+- **Propósito**: introducir una instrucción en lenguaje natural y obtener una propuesta estructurada de registro de tiempo, que solo se ejecuta con confirmación explícita.
+- **Contenido**: campo de instrucción y tarjeta de propuesta (tarea resuelta contra la BD —con selector si hay varias coincidencias—, duración, fecha y modelo usado) con botones Confirmar/Descartar.
+- **Acciones**: interpretar; confirmar (registra el tiempo por el flujo estándar, con tarifa por defecto) o descartar. Toda interpretación queda trazada en `AiUsage`.
+- **Reglas**: RN-18 (la IA no ejecuta de forma autónoma; requiere confirmación), RN-19, RN-22.
 
 ### 5.11. Área de cliente — `/portal` y `/portal/reports/[id]`
 

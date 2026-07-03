@@ -300,23 +300,27 @@ Los actores del MVP se definen en `docs/01-requisitos-funcionales.md`:
 ### CU-12. Interpretar instrucción en lenguaje natural
 
 - **Actor principal**: Usuario interno. **Actor de apoyo**: Servicio de IA.
-- **Estado**: Pendiente. Prueba conceptual controlada.
+- **Estado**: Implementado (v1.15.0). Prueba conceptual controlada.
 - **RF relacionados**: RF-13.
 - **Precondiciones**: Sesión activa con rol `INTERNAL`.
 
 **Flujo principal**
 
-1. El usuario interno introduce una instrucción en lenguaje natural en la pantalla de prueba.
-2. El sistema envía la instrucción al servicio de IA.
-3. El servicio de IA devuelve una propuesta estructurada.
-4. El sistema muestra la propuesta como resultado revisable, sin ejecutar ninguna acción.
+1. El usuario interno introduce una instrucción en lenguaje natural en la pantalla `Asistente IA`.
+2. El sistema envía la instrucción al servicio de IA (única acción soportada: registrar tiempo en una tarea).
+3. El servicio de IA devuelve una propuesta estructurada (tarea, duración, fecha).
+4. El sistema resuelve la tarea contra la base de datos y muestra la propuesta como resultado revisable, sin ejecutar ninguna acción.
+5. El usuario confirma la propuesta y el sistema registra el tiempo mediante el flujo estándar de registro manual (validación, permisos y tarifa por defecto), o la descarta sin efecto.
 
 **Flujos alternativos y excepciones**
 
-- 3a. La instrucción no puede interpretarse: el sistema muestra que requiere revisión y no propone ninguna acción.
-- 4a. El servicio de IA falla: el sistema lo indica y no ejecuta ninguna acción.
+- 2a. La instrucción pide otra acción distinta de registrar tiempo: el sistema informa de que no está soportada y no propone nada.
+- 3a. La instrucción no puede interpretarse (sin tarea, sin duración): el sistema lo indica y no propone ninguna acción.
+- 4a. El servicio de IA falla: el sistema lo indica, registra la traza como error y no ejecuta ninguna acción.
+- 4b. Ninguna tarea coincide con la propuesta: el sistema lo indica y no ejecuta ninguna acción.
+- 5a. El usuario descarta la propuesta: no se registra nada y la traza queda como descartada.
 
-**Postcondiciones**: El sistema ha devuelto una propuesta estructurada sin ejecutar acciones reales.
+**Postcondiciones**: Toda interpretación queda trazada (`AiUsage`); solo se registra tiempo si el usuario confirma explícitamente la propuesta (la IA nunca ejecuta de forma autónoma, RN-18).
 
 **Reglas asociadas**: RN-18, RN-19, RN-22.
 
