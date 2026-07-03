@@ -198,11 +198,12 @@ const simulatedInterpretation = (
   const taskMatch = instruction.match(/["«'“]([^"»'”]+)["»'”]/);
   const taskQuery = taskMatch ? taskMatch[1].trim() : null;
 
-  // Se detiene la captura del cliente antes de la fecha (relativa como «ayer»/
-  // «hoy», «el 03/07/2026» o una fecha suelta), para no arrastrarla al nombre y
-  // dejar sin candidatos la búsqueda en BD.
+  // Se detiene la captura del cliente antes de la fecha (relativa «hoy»/«ayer»/
+  // «anteayer», «el 03/07/2026» o una fecha suelta), para no arrastrarla al
+  // nombre y dejar sin candidatos la búsqueda en BD. Los tokens relativos deben
+  // coincidir con los que resuelve el parser de fecha de abajo.
   const clientMatch = instruction.match(
-    /cliente\s+(.+?)(?=[,.;:"«]|\s+(?:hoy|ayer|anteayer|mañana)\b|\s+el\s+(?:día|\d)|\s+\d{1,2}[/-]\d{1,2}[/-]\d{4}|$)/i,
+    /cliente\s+(.+?)(?=[,.;:"«]|\s+(?:hoy|ayer|anteayer)\b|\s+el\s+(?:día|\d)|\s+\d{1,2}[/-]\d{1,2}[/-]\d{4}|$)/i,
   );
   const clientQuery = clientMatch ? clientMatch[1].trim() : null;
 
@@ -223,6 +224,8 @@ const simulatedInterpretation = (
   const dateMatch = instruction.match(/(\d{1,2})[/-](\d{1,2})[/-](\d{4})/);
   if (dateMatch) {
     workDate = `${dateMatch[3]}-${dateMatch[2].padStart(2, "0")}-${dateMatch[1].padStart(2, "0")}`;
+  } else if (/\banteayer\b/i.test(instruction)) {
+    workDate = shiftIsoDate(todayIso, -2);
   } else if (/\bayer\b/i.test(instruction)) {
     workDate = shiftIsoDate(todayIso, -1);
   } else if (/\bhoy\b/i.test(instruction)) {
