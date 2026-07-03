@@ -15,19 +15,19 @@ El proyecto tiene la documentación funcional/UX cerrada, el rework de acceso y 
 ```text
 Fase actual: Fase 4 - Implementación del MVP
 Punto actual: módulos de negocio, portal de cliente y dashboard implementados
-Versión: 1.13.0
+Versión: 1.14.0
 ```
 
 Último hito completado:
 
 ```text
-Dashboard (/dashboard): panel de inicio del staff con KPIs del mes en curso (horas, coste estimado, proyectos activos, tareas abiertas), cronómetro en curso, reportes recientes y tareas en progreso.
+Total por proyecto: el detalle de proyecto lista los registros de tiempo de sus tareas (fecha, duración, tarea y coste) con total de horas y coste estimado.
 ```
 
 Próximo paso:
 
 ```text
-Total por proyecto (PR pequeño) y prueba conceptual de lenguaje natural. Mejoras futuras anotadas: tarifas automáticas por horario (Opción C), export PDF del reporte y pulido estético del portal.
+Prueba conceptual de lenguaje natural (pantalla "Asistente IA"). Mejoras futuras anotadas: tarifas automáticas por horario (Opción C), export PDF del reporte y pulido estético del portal.
 ```
 
 Referencia de planificación:
