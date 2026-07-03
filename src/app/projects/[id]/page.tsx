@@ -1,4 +1,4 @@
-import { ProjectStatus } from "@prisma/client";
+import { ProjectStatus, TimeEntryType } from "@prisma/client";
 import { ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -15,10 +15,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth-guards";
-import { can } from "@/lib/permissions";
+import { can, isAdmin } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { getSectionAccent } from "@/lib/section-config";
 import { cn } from "@/lib/utils";
+
+import { formatCurrency } from "@/app/times/status";
 
 import { DeleteProjectDialog } from "../delete-project-dialog";
 import { PROJECT_STATUS_LABELS } from "../status";
@@ -35,6 +37,19 @@ const formatDateTime = (date: Date) =>
 
 const formatDate = (date: Date) =>
   new Intl.DateTimeFormat("es-ES", { dateStyle: "short" }).format(date);
+
+// Formatos de ancho fijo para el listado de tiempos (columnas alineadas).
+const formatDateFixed = (date: Date) =>
+  new Intl.DateTimeFormat("es-ES", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(date);
+
+const formatDurationFixed = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(
+    minutes % 60,
+  ).padStart(2, "0")}`;
 
 const STATUS_BADGE: Record<ProjectStatus, string> = {
   [ProjectStatus.ACTIVE]: "border-transparent bg-green-600 text-white",
@@ -81,6 +96,35 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
   if (!project) {
     notFound();
   }
+
+  const timeEntries = await prisma.timeEntry.findMany({
+    where: {
+      task: { projectId: project.id },
+      // El cronómetro en curso (START_STOP sin cerrar) se ve en el indicador
+      // global, no en el listado de registros del proyecto.
+      NOT: { type: TimeEntryType.START_STOP, endedAt: null },
+      // Un INTERNAL solo ve sus propios registros (coherente con /times y el
+      // detalle de tarea); ADMIN+ ven los de cualquier usuario.
+      ...(isAdmin(role) ? {} : { userId: session.user.id }),
+    },
+    select: {
+      id: true,
+      workDate: true,
+      durationMinutes: true,
+      estimatedCost: true,
+      task: { select: { id: true, title: true } },
+    },
+    orderBy: { workDate: "desc" },
+  });
+
+  const totalMinutes = timeEntries.reduce(
+    (sum, entry) => sum + entry.durationMinutes,
+    0,
+  );
+  const totalCost = timeEntries.reduce(
+    (sum, entry) => sum + (entry.estimatedCost ? Number(entry.estimatedCost) : 0),
+    0,
+  );
 
   const accent = cn("border-l-4", getSectionAccent("projects"));
 
@@ -194,6 +238,59 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
                     </li>
                   ))}
                 </ul>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className={cn(accent, "md:col-span-2")}>
+            <CardHeader>
+              <CardTitle>Registros de tiempo</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {timeEntries.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Sin tiempos registrados.
+                </p>
+              ) : (
+                <div className="grid gap-2 text-sm tabular-nums">
+                  <ul className="grid gap-1">
+                    {timeEntries.map((entry) => (
+                      <li
+                        key={entry.id}
+                        className="grid grid-cols-[6rem_3.5rem_1fr_auto] items-center gap-4"
+                      >
+                        <Link
+                          href={`/times/${entry.id}`}
+                          className="text-primary hover:underline"
+                        >
+                          {formatDateFixed(entry.workDate)}
+                        </Link>
+                        <span className="text-right">
+                          {formatDurationFixed(entry.durationMinutes)}
+                        </span>
+                        <Link
+                          href={`/tasks/${entry.task.id}`}
+                          className="truncate text-primary hover:underline"
+                        >
+                          {entry.task.title}
+                        </Link>
+                        <span className="text-right text-muted-foreground">
+                          {entry.estimatedCost
+                            ? formatCurrency(Number(entry.estimatedCost))
+                            : "—"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="grid grid-cols-[6rem_3.5rem_1fr_auto] items-center gap-4 border-t pt-2 font-medium">
+                    <span>Total</span>
+                    <span className="text-right">
+                      {formatDurationFixed(totalMinutes)}
+                    </span>
+                    <span />
+                    <span className="text-right">{formatCurrency(totalCost)}</span>
+                  </div>
+                </div>
               )}
             </CardContent>
           </Card>
