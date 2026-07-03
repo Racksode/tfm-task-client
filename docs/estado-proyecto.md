@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Punto único para retomar el trabajo desde cualquier equipo.
 > Se actualiza al cerrar cada sesión/PR (ver checklist al final).
-> Última actualización: 2026-07-02 (o) — portal de cliente y dashboard.
+> Última actualización: 2026-07-03 (o) — total por proyecto.
 
 ## Cómo ponerse al día (equipo nuevo o nueva sesión)
 
@@ -17,13 +17,13 @@
 
 ## Estado actual
 
-- Versión: **1.13.0**.
+- Versión: **1.14.0**.
 - Documentación funcional/UX cerrada (`docs/10`–`docs/14`).
 - Base técnica: Next.js (App Router) + TypeScript + Prisma + PostgreSQL + Auth.js. UI con Tailwind + shadcn.
 - Acceso: login propio (`/login`), redirección por rol en `/`, `requireSession`/`requireStaff`/`requireAdmin` (`src/lib/auth-guards.ts`).
 - Módulo **Usuarios completo y pulido** (`/users`, `/users/[id]`, `/users/new`, `/users/[id]/edit`): listado con acciones por icono + doble-clic, detalle con pastillas, alta/edición con `useActionState` + flash, borrado con `AlertDialog` sin cascada, permisos.
 - Módulo **Client implementado** (`/clients`, `/clients/[id]`, `/clients/new`, `/clients/[id]/edit`): primer módulo de negocio, clonado de `users`. Permisos de sección de negocio con `can()` (`INTERNAL` opera, `ADMIN+` borra), auditoría `createdBy/updatedBy`, detalle con sub-listados 1→N (proyectos —ya enlazables— y usuarios vinculados).
-- Módulo **Project implementado** (`/projects`, `/projects/[id]`, `/projects/new`, `/projects/[id]/edit`): segundo módulo de negocio. Relación con `Client` (selector obligatorio), estado de 4 valores (`ACTIVE/PAUSED/COMPLETED/CANCELLED`), fechas, `visibleToClient`, tarifa y auditoría. Detalle con sub-listado 1→N de tareas (ya enlazables).
+- Módulo **Project implementado** (`/projects`, `/projects/[id]`, `/projects/new`, `/projects/[id]/edit`): segundo módulo de negocio. Relación con `Client` (selector obligatorio), estado de 4 valores (`ACTIVE/PAUSED/COMPLETED/CANCELLED`), fechas, `visibleToClient`, tarifa y auditoría. Detalle con sub-listado 1→N de tareas (ya enlazables) y **registros de tiempo del proyecto** (v1.14.0): tarjeta con los tiempos de todas sus tareas (fecha, duración, tarea enlazada, coste) y total de horas y coste estimado — mismos filtros que el detalle de tarea (excluye el cronómetro en curso; `INTERNAL` solo ve y totaliza los suyos, ADMIN+ el total completo).
 - Módulo **Task implementado** (`/tasks`, `/tasks/[id]`, `/tasks/new`, `/tasks/[id]/edit`): tercer módulo de negocio. Relación con `Project` (selector plano "Proyecto — Cliente") y `responsible` (usuario staff, opcional); `status` (5 valores) y `priority` (3), fechas, `visibleToClient` y auditoría. Detalle con sub-listado 1→N de registros de tiempo (ya enlazados a `/times`).
 - Módulo **Tiempos implementado** (`/times`, `/times/[id]`, `/times/new`, `/times/[id]/edit`): cuarto módulo de negocio. Registro **manual** (tiempo "por duración" o "por inicio y fin", con campos numéricos HH/MM) y **cronómetro start/stop** (`type` `MANUAL`/`START_STOP`); selector en cascada proyecto→tarea; `INTERNAL` ve/edita solo sus registros, `ADMIN+` todos. Indicador global del cronómetro en curso en la cabecera. **Coste calculado (PR2)**: selección de tarifa por registro (defecto = la **predeterminada** `isDefault` del nivel más específico de la jerarquía proyecto→cliente→sistema; si ningún nivel la tiene, no se preselecciona ninguna), snapshot de `appliedHourlyRate`/`estimatedCost` y `rateId` (`onDelete: SetNull`); el cronómetro aplica la tarifa por defecto al detenerse. Coste mostrado en el listado (con total), el detalle y el total por tarea.
 - Módulo **Tarifas implementado** (`/rates`, solo `ADMIN+`): gestión del modelo `Rate` (ámbito `SYSTEM`/`CLIENT`/`PROJECT`, importe €/h, estado activa/inactiva, marca **predeterminada** `isDefault` —una por ámbito/propietario—). Es la **única fuente de tarifas**; se eliminó `baseRate` de `Client`/`Project`.
@@ -51,14 +51,13 @@
 
 ## Siguientes pasos (hoja de ruta priorizada)
 
-Reportes (planes 29), **Portal de cliente** (v1.12.0, plan 30) y **Dashboard** (v1.13.0, plan 31) **cerrados**. Los fixes de revisión v1.11.1–1.11.4 también mergeados.
+Reportes (planes 29), **Portal de cliente** (v1.12.0, plan 30), **Dashboard** (v1.13.0, plan 31) y **Total por proyecto** (v1.14.0, sin plan propio — heredero del plan 28; histórico `43-total-por-proyecto.md`) **cerrados**. Los fixes de revisión v1.11.1–1.11.4 también mergeados.
 
-Pendiente, por prioridad sugerida (actualizado el 2026-07-02):
+Pendiente, por prioridad sugerida (actualizado el 2026-07-03):
 
-1. **Total por proyecto** — en el detalle de proyecto aún no se listan los tiempos; añadir el listado + total de coste (quedó pendiente del bloque de coste). PR pequeño.
-2. **Prueba conceptual de lenguaje natural** (`docs/05-ia.md` §2.3) — pantalla "Asistente IA": interpretar una instrucción en lenguaje natural y devolver una propuesta estructurada (p. ej. registrar tiempo) **con confirmación** antes de ejecutar. Demostración IA adicional; reutiliza `src/lib/ai.ts` y la traza `AiUsage` (`NATURAL_LANGUAGE_INTERPRETATION`).
-3. **Opción C — tarifas automáticas por horario** (mejora futura, ver nota más abajo).
-4. **Exportación a PDF** del reporte (fuera de alcance del plan 29; útil para entregar al cliente).
+1. **Prueba conceptual de lenguaje natural** (`docs/05-ia.md` §2.3) — pantalla "Asistente IA": interpretar una instrucción en lenguaje natural y devolver una propuesta estructurada (p. ej. registrar tiempo) **con confirmación** antes de ejecutar. Demostración IA adicional; reutiliza `src/lib/ai.ts` y la traza `AiUsage` (`NATURAL_LANGUAGE_INTERPRETATION`).
+2. **Opción C — tarifas automáticas por horario** (mejora futura, ver nota más abajo).
+3. **Exportación a PDF** del reporte (fuera de alcance del plan 29; útil para entregar al cliente).
 
 > **Mejora futura (Opción C)**: tarifas automáticas por horario (estándar/extra/festivo) con reglas de día/franja/festivo, sugerencia + override y **partición** de registros que cruzan franjas (p. ej. 17:00–19:00 = 1 h estándar + 1 h extra). Anotada para después de que la Opción A funcione.
 
