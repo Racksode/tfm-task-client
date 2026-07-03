@@ -10,18 +10,18 @@ Desarrollar una aplicación web que permita gestionar clientes, proyectos y tare
 
 El estado vivo y el "handoff" para retomar desde cualquier equipo están en [docs/estado-proyecto.md](docs/estado-proyecto.md).
 
-El proyecto tiene la documentación funcional/UX cerrada, el rework de acceso y usuarios completado (login propio con redirección por rol, roles `SUPERADMIN/ADMIN/INTERNAL/CLIENT`, auditoría y mensajes), **seis módulos de negocio implementados** — Client (`/clients`), Project (`/projects`), Task (`/tasks`), Tiempos (`/times`, registro manual + cronómetro start/stop), Tarifas (`/rates`, solo ADMIN+) y Reportes (`/reports`, agregación de horas/coste por periodo, resumen con IA) — el **portal de cliente** (`/portal`), el **dashboard** (`/dashboard`) y el **Asistente IA** (`/assistant`, PoC de lenguaje natural con confirmación) implementados.
+El proyecto tiene la documentación funcional/UX cerrada, el rework de acceso y usuarios completado (login propio con redirección por rol, roles `SUPERADMIN/ADMIN/INTERNAL/CLIENT`, auditoría y mensajes), **seis módulos de negocio implementados** — Client (`/clients`), Project (`/projects`), Task (`/tasks`), Tiempos (`/times`, registro manual + cronómetro start/stop), Tarifas (`/rates`, solo ADMIN+) y Reportes (`/reports`, agregación de horas/coste por periodo, resumen con IA) — el **portal de cliente** (`/portal`), el **dashboard** (`/dashboard`) y el **Asistente IA** (`/assistant`, PoC de lenguaje natural con confirmación) implementados, y el **rediseño visual 1A** aplicado (sidebar navy + teal, Plus Jakarta Sans, dashboard con tendencias y gráfica semanal).
 
 ```text
 Fase actual: Fase 4 - Implementación del MVP
-Punto actual: módulos de negocio, portal de cliente, dashboard y Asistente IA implementados
-Versión: 1.15.0
+Punto actual: hoja de ruta funcional completa; rediseño visual 1A aplicado
+Versión: 1.16.0
 ```
 
 Último hito completado:
 
 ```text
-Asistente IA (/assistant): interpretación de instrucciones en lenguaje natural (IA real o simulada) con propuesta estructurada, confirmación explícita antes de registrar el tiempo y traza AiUsage completa.
+Rediseño visual 1A a fondo (Claude Design): AppShell global con sidebar navy y topbar sticky (título y acciones de cada página en el topbar; PageHeader retirado), tipografía Plus Jakarta Sans, dashboard renovado (KPIs con tendencia y gráfica CSS de horas por semana) y portal/login al mismo lenguaje.
 ```
 
 Próximo paso:
