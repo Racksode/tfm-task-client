@@ -51,10 +51,10 @@ Consolidación de la lista **Mejoras TFM UI/UX** del usuario y de las líneas fu
 
 ### Nivel 3 — Grandes / complejas
 
-17. 🔴 **[10] Revisar el sistema de tarifas** *(prioridad alta pese al esfuerzo; contiene bugs funcionales — valorar adelantarlo)*:
-    - 10.1 No aplica correctamente la tarifa.
-    - 10.2 El selector muestra todas las tarifas; debe filtrar por ámbito **proyecto / cliente / sistema**.
-    - 10.3 Encajar conceptos como desplazamientos, soporte técnico, etc.
+17. **[10] Revisar el sistema de tarifas**:
+    - ✅ 10.1 *(hecho, v1.16.4, plan 34)* — "no aplica correctamente la tarifa": el coste quedaba en null si ningún nivel tenía predeterminada. Resuelto con enfoque "exigir predeterminada + avisar": se garantiza siempre una tarifa de sistema predeterminada (auto-marcado + guardas) y se avisa cuando el cronómetro guarda sin coste (flash + banner en `/rates`).
+    - ✅ 10.2 *(resuelto/verificado)* — el selector **ya filtra** por ámbito proyecto/cliente/sistema (`isRateInScope` + revalidación en servidor); el reporte del backlog estaba desfasado. Sin cambios de código.
+    - ⏳ 10.3 *(aplazado — feature nueva)* — encajar conceptos de trabajo (desplazamientos, soporte técnico, etc.). Hoy no existe noción de categoría/tipo de trabajo en `Rate` ni `TimeEntry`; requiere nuevo campo/enum + migración + UI. Plan aparte.
 18. 🟠 **[15] Ampliar el dashboard**: más métricas/gráficas, toggle **Semana/Mes** en la gráfica de horas, **tendencia** en los KPIs de proyectos/tareas (counts) y filtros.
 19. 🟠 **[18] Ampliar el soporte IA**: generar cliente, proyecto, tarea y tiempos, y **buscar** cliente/proyecto/tarea/tiempos (hoy el asistente solo registra tiempo).
 20. ⚪ **[14] Importador** de tareas, reportes, etc. (CSV/Excel).

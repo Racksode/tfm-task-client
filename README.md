@@ -14,20 +14,20 @@ El proyecto tiene la documentación funcional/UX cerrada, el rework de acceso y 
 
 ```text
 Fase actual: Fase 4 - Implementación del MVP
-Punto actual: hoja de ruta funcional completa; rediseño visual 1A a fondo aplicado
-Versión: 1.16.3
+Punto actual: hoja de ruta funcional completa; rediseño 1A + saneamiento de tarifas [10.1]
+Versión: 1.16.4
 ```
 
 Último hito completado:
 
 ```text
-Rediseño visual 1A a fondo (Claude Design): AppShell global con sidebar navy y topbar sticky (título y acciones de cada página en el topbar; PageHeader retirado), tipografía Plus Jakarta Sans, dashboard renovado (KPIs con tendencia y gráfica CSS de horas por semana) y portal/login al mismo lenguaje.
+Fix del sistema de tarifas [10.1] (v1.16.4): se garantiza siempre una tarifa de sistema predeterminada (auto-marcado + guardas) y se avisa cuando el cronómetro guarda un registro sin coste (flash + banner en /rates). Antes, sin una tarifa marcada como predeterminada, el coste quedaba en null en silencio.
 ```
 
 Próximo paso:
 
 ```text
-MVP funcionalmente completo y defendible. Antes de darlo por "cerrado y pulido", saneamiento de lo existente (no features nuevas): revisar el sistema de tarifas (no aplica bien / no filtra por ámbito) — siguiente tarea —, bug del datepicker (fecha a mano da error) y decidir si INTERNAL ve costes. Resto de mejoras priorizadas en docs/backlog/01-mejoras-futuras.md.
+MVP funcionalmente completo y defendible. Saneamiento restante (no features nuevas): bug del datepicker (fecha a mano da error) — siguiente tarea — y decidir si INTERNAL ve costes. El sistema de tarifas [10.1] ya se saneó en v1.16.4. Resto de mejoras priorizadas en docs/backlog/01-mejoras-futuras.md.
 ```
 
 Referencia de planificación:

@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Punto único para retomar el trabajo desde cualquier equipo.
 > Se actualiza al cerrar cada sesión/PR (ver checklist al final).
-> Última actualización: 2026-07-04 (o) — rediseño 1A a fondo + fixes de revisión (v1.16.1–1.16.3) y cola priorizada del backlog.
+> Última actualización: 2026-07-04 (o) — fix [10.1] tarifas (v1.16.4): predeterminada de sistema garantizada + avisos de coste.
 
 ## Cómo ponerse al día (equipo nuevo o nueva sesión)
 
@@ -17,7 +17,7 @@
 
 ## Estado actual
 
-- Versión: **1.16.3**.
+- Versión: **1.16.4**.
 - Documentación funcional/UX cerrada (`docs/10`–`docs/14`).
 - Base técnica: Next.js (App Router) + TypeScript + Prisma + PostgreSQL + Auth.js. UI con Tailwind + shadcn.
 - Acceso: login propio (`/login`), redirección por rol en `/`, `requireSession`/`requireStaff`/`requireAdmin` (`src/lib/auth-guards.ts`).
@@ -59,11 +59,12 @@ Reportes (planes 29), **Portal de cliente** (v1.12.0, plan 30), **Dashboard** (v
 - v1.16.1 — Asistente IA: consumo **atómico** de la propuesta al confirmar (updateMany guardado por estado GENERATED→REVIEWED) para no duplicar el registro en reenvíos; y captura del cliente que se detiene antes de la fecha en el intérprete simulado.
 - v1.16.2 — Dashboard: la gráfica semanal usa **límites de semana locales** (no UTC), coherentes con cómo se persiste `workDate` y con `monthStart`.
 - v1.16.3 — Asistente IA: el intérprete simulado resuelve **«anteayer»** (−2 d) y retira **«mañana»** (ambiguo con «por la mañana»), igualando los tokens del límite del cliente y del parser de fecha.
+- v1.16.4 — Tarifas [10.1] (plan 34, histórico 46): el coste quedaba en null si ningún nivel de la jerarquía tenía predeterminada. Enfoque "exigir predeterminada + avisar": se **garantiza siempre una tarifa de sistema predeterminada** (auto-marcado de la primera SYSTEM + guardas en create/update/delete que impiden dejar el sistema sin ella) y se **avisa** cuando el cronómetro guarda sin coste (flash `warning` + banner en `/rates`). 10.2 (filtro por ámbito) ya funcionaba; 10.3 (conceptos de trabajo) aplazado.
 
-**Estado del MVP (valoración 2026-07-04):** la hoja de ruta funcional está **completa** y el MVP es entregable/defendible. Para declararlo "cerrado y pulido" quedan tres saneamientos —no son features nuevas, es corrección de lo existente— que conviene atajar antes de la defensa:
+**Estado del MVP (valoración 2026-07-04):** la hoja de ruta funcional está **completa** y el MVP es entregable/defendible. Para declararlo "cerrado y pulido" quedan estos saneamientos —no son features nuevas, es corrección de lo existente—:
 
-1. 🔴 **Revisar el sistema de tarifas** (backlog cola §17, ítem [10]): no aplica correctamente la tarifa, el selector no filtra por ámbito (proyecto/cliente/sistema) y falta encajar conceptos como desplazamientos/soporte. **El coste es una feature de cabecera** (tiempos, reportes, dashboard) → prioridad alta. **Siguiente tarea sugerida.**
-2. 🔴 **Bug del datepicker** (backlog [17]): escribir la fecha a mano genera error.
+1. ✅ **Sistema de tarifas [10.1]** — hecho en v1.16.4. (10.2 ya funcionaba; 10.3 aplazado como feature nueva.)
+2. 🔴 **Bug del datepicker** (backlog [17]): escribir la fecha a mano genera error. **Siguiente tarea sugerida.**
 3. 🟠 **Decisión de negocio [13]**: si `INTERNAL` ve costes (€) en reportes y dashboard.
 
 El resto de mejoras (paginación, mostrar contraseña, control de cambios, importador, ampliar IA/dashboard, buscador, modo oscuro, PDF, Opción C…) son **mejoras futuras** no bloqueantes, registradas y priorizadas en `docs/backlog/01-mejoras-futuras.md` → sección **"Cola priorizada (2026-07-04)"** (3 niveles, de más simple a más complejo).
