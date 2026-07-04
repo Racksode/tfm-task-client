@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Punto único para retomar el trabajo desde cualquier equipo.
 > Se actualiza al cerrar cada sesión/PR (ver checklist al final).
-> Última actualización: 2026-07-04 (o) — fix [17] datepicker (v1.16.5): DateField con máscara dd/mm/aaaa y calendario.
+> Última actualización: 2026-07-04 (o) — [13] costes solo ADMIN+ (v1.17.0). **Saneamiento del MVP completado.**
 
 ## Cómo ponerse al día (equipo nuevo o nueva sesión)
 
@@ -17,7 +17,7 @@
 
 ## Estado actual
 
-- Versión: **1.16.5**.
+- Versión: **1.17.0**.
 - Documentación funcional/UX cerrada (`docs/10`–`docs/14`).
 - Base técnica: Next.js (App Router) + TypeScript + Prisma + PostgreSQL + Auth.js. UI con Tailwind + shadcn.
 - Acceso: login propio (`/login`), redirección por rol en `/`, `requireSession`/`requireStaff`/`requireAdmin` (`src/lib/auth-guards.ts`).
@@ -35,7 +35,8 @@
 
 ## Decisiones / convenciones en vigor
 
-- **Roles** (`docs/adr/0010`): `SUPERADMIN > ADMIN > INTERNAL > CLIENT`. Modelo "Opera/Gestiona/Manda". Sección `users` = `ADMIN+`; secciones de negocio = `INTERNAL+`. Helpers en `src/lib/permissions.ts` (`can`, `canManageUser`, `isStaff`, `isAdmin`).
+- **Roles** (`docs/adr/0010`): `SUPERADMIN > ADMIN > INTERNAL > CLIENT`. Modelo "Opera/Gestiona/Manda". Sección `users` = `ADMIN+`; secciones de negocio = `INTERNAL+`. Helpers en `src/lib/permissions.ts` (`can`, `canManageUser`, `isStaff`, `isAdmin`, `canViewCosts`).
+- **Importes € = ADMIN+** (v1.17.0, decisión [13], plan 36): los costes (€) y las tarifas (€/h) solo los ve ADMIN+. INTERNAL registra tiempos y elige tarifa por **nombre/ámbito**, sin importes; en componentes cliente los importes **no se envían al navegador** (se cortan en el servidor, no se ocultan en UI). Regla en `canViewCosts` — cualquier pantalla nueva con importes debe condicionar con ella.
 - **Patrón de permisos de negocio** (referencia: módulo `clients`): rutas/acciones con `requireStaff()` + comprobación por acción `can(role, action, section)` (también dentro de cada server action). `INTERNAL` obtiene `view/create/update`; `delete` solo `ADMIN+`. Es la plantilla a replicar en los siguientes módulos de negocio.
 - **Borrado sin cascada**: bloquea si el registro tiene datos vinculados (se desactiva en su lugar). Incluye las **relaciones de auditoría inversas** (`deleteUser` cuenta `createdClients/updatedClients/createdProjects/updatedProjects/createdTasks/updatedTasks`; al añadir un módulo nuevo con auditoría hay que sumar sus relaciones inversas aquí). Reasignaciones que romperían la integridad también se bloquean (p. ej. cambiar el cliente de un proyecto con reportes/tarifas).
 - **Auditoría**: `createdById`/`updatedById` por entidad (empezado en `User`), capturando el actor en las server actions.
@@ -61,12 +62,15 @@ Reportes (planes 29), **Portal de cliente** (v1.12.0, plan 30), **Dashboard** (v
 - v1.16.3 — Asistente IA: el intérprete simulado resuelve **«anteayer»** (−2 d) y retira **«mañana»** (ambiguo con «por la mañana»), igualando los tokens del límite del cliente y del parser de fecha.
 - v1.16.4 — Tarifas [10.1] (plan 34, histórico 46): el coste quedaba en null si ningún nivel de la jerarquía tenía predeterminada. Enfoque "exigir predeterminada + avisar": se **garantiza siempre una tarifa de sistema predeterminada** (auto-marcado de la primera SYSTEM + guardas en create/update/delete que impiden dejar el sistema sin ella) y se **avisa** cuando el cronómetro guarda sin coste (flash `warning` + banner en `/rates`). 10.2 (filtro por ámbito) ya funcionaba; 10.3 (conceptos de trabajo) aplazado.
 - v1.16.5 — Datepicker [17] (plan 35, histórico 47): el `<input type="date">` nativo fallaba al teclear (comportamiento distinto por navegador/SO). Sustituido por un **datepicker propio** (`DateField`) en los 4 formularios: **máscara dd/mm/aaaa** (barras automáticas), **validación en vivo** (`aria-invalid`) y **calendario desplegable** (Popover + `react-day-picker` v10, locale es, dropdown mes/año — nuevos `ui/popover.tsx`/`ui/calendar.tsx` vía CLI shadcn). Parseo de fecha **unificado a medianoche local** en `src/lib/dates.ts` (`parseSpanishDate`/`formatSpanishDateInput`), que corrige de paso el off-by-one UTC de proyectos/tareas y elimina la pérdida silenciosa de fecha. Primera iteración (texto plano) descartada por UX antes de commitear.
+- v1.17.0 — **Costes solo ADMIN+** [13] (plan 36, histórico 48): decisión de negocio cerrada — INTERNAL registra tiempos y elige tarifa por nombre/ámbito, pero **no ve ningún importe** (€/h ni costes) en `/times`, detalles de tarea/proyecto, `/reports` ni dashboard (KPI oculto, grid a 3); en el selector de tarifas los importes **no viajan al navegador** (`toRateOptions(rates, includeAmounts)` los pone a `null` en el payload). Regla centralizada en `canViewCosts` (`permissions.ts`). El cálculo/snapshot de coste en servidor no cambia.
 
 **Estado del MVP (valoración 2026-07-04):** la hoja de ruta funcional está **completa** y el MVP es entregable/defendible. Para declararlo "cerrado y pulido" quedan estos saneamientos —no son features nuevas, es corrección de lo existente—:
 
 1. ✅ **Sistema de tarifas [10.1]** — hecho en v1.16.4. (10.2 ya funcionaba; 10.3 aplazado como feature nueva.)
 2. ✅ **Bug del datepicker [17]** — hecho en v1.16.5 (DateField con máscara + calendario).
-3. 🟠 **Decisión de negocio [13]**: si `INTERNAL` ve costes (€) en reportes y dashboard. **Siguiente (última del saneamiento).**
+3. ✅ **Costes solo ADMIN+ [13]** — decidido y hecho en v1.17.0.
+
+**El saneamiento del MVP está COMPLETADO**: el MVP queda cerrado, pulido y defendible. Lo pendiente son mejoras futuras no bloqueantes (backlog priorizado).
 
 El resto de mejoras (paginación, mostrar contraseña, control de cambios, importador, ampliar IA/dashboard, buscador, modo oscuro, PDF, Opción C…) son **mejoras futuras** no bloqueantes, registradas y priorizadas en `docs/backlog/01-mejoras-futuras.md` → sección **"Cola priorizada (2026-07-04)"** (3 niveles, de más simple a más complejo).
 
