@@ -29,7 +29,7 @@ Consolidación de la lista **Mejoras TFM UI/UX** del usuario y de las líneas fu
 3. 🔴 **[3] Click simple = ver** en los listados (el doble-clic a editar ya está). Reutiliza `ClickableRow`.
 4. 🟠 **[1] Mostrar/ocultar contraseña** (icono ojo) mientras se escribe, en login y en altas/edición (nunca recupera del servidor).
 5. 🟠 **[8·9] Ver tarifa(s) asociada(s)** en el detalle de cliente / proyecto / tarea (hoy no se muestran).
-6. 🔴 **[13] Decidir si `INTERNAL` ve costes (€)** en reportes y dashboard, y aplicar el *gating* correspondiente. Decisión de negocio; esfuerzo bajo una vez tomada.
+6. ✅ **[13] Costes solo ADMIN+** *(decidido y hecho, v1.17.0, plan 36)*: INTERNAL registra tiempos y elige tarifa por nombre/ámbito, pero **no ve ningún importe** (ni €/h ni costes, propios o agregados) en toda la app; los importes ni siquiera viajan al navegador en el selector de tarifas. Regla centralizada en `canViewCosts` (`permissions.ts`).
 
 ### Nivel 2 — Media
 
