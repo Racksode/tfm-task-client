@@ -35,8 +35,8 @@ Consolidación de la lista **Mejoras TFM UI/UX** del usuario y de las líneas fu
 
 7. 🟠 **[2] Campos obligatorios**: leyenda de obligatorios + validación real por módulo. Detalle acordado:
    - Usuarios: nombre, email, rol, estado y contraseña (esta última solo obligatoria en el alta).
-   - Clientes: nombre, email, empresa, estado y tarifa base.
-   - Proyectos: nombre, cliente, estado y tarifa base (**fechas opcionales**).
+   - Clientes: nombre, email, empresa, estado (y valorar exigir una **tarifa** asociada: ⚠️ `baseRate` se retiró del esquema — las tarifas son entidades `Rate` por ámbito, así que "exigir tarifa" se define junto a la revisión de tarifas [10], no como campo del formulario).
+   - Proyectos: nombre, cliente, estado (ídem tarifa que en clientes; **fechas opcionales**).
    - Tareas: nombre, proyecto, responsable, estado y prioridad (**fechas opcionales**; a futuro, derivar fechas del proyecto de la primera/última tarea, informativo y con opción de aplicar).
    - Tiempos: proyecto, tarea, fecha, horas/minutos o inicio/fin, y descripción.
 8. 🟠 **[5] Control de cambios**: al pulsar "volver"/"cancelar" con un formulario modificado, preguntar si se descartan los cambios (guard de *dirty form*).
