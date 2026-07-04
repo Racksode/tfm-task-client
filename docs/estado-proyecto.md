@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Punto único para retomar el trabajo desde cualquier equipo.
 > Se actualiza al cerrar cada sesión/PR (ver checklist al final).
-> Última actualización: 2026-07-04 (o) — [13] costes solo ADMIN+ (v1.17.0). **Saneamiento del MVP completado.**
+> Última actualización: 2026-07-04 (o) — rol INTERNAL restringido a registrar tiempos (v1.18.0, ADR 0011).
 
 ## Cómo ponerse al día (equipo nuevo o nueva sesión)
 
@@ -17,7 +17,7 @@
 
 ## Estado actual
 
-- Versión: **1.17.0**.
+- Versión: **1.18.0**.
 - Documentación funcional/UX cerrada (`docs/10`–`docs/14`).
 - Base técnica: Next.js (App Router) + TypeScript + Prisma + PostgreSQL + Auth.js. UI con Tailwind + shadcn.
 - Acceso: login propio (`/login`), redirección por rol en `/`, `requireSession`/`requireStaff`/`requireAdmin` (`src/lib/auth-guards.ts`).
@@ -35,7 +35,7 @@
 
 ## Decisiones / convenciones en vigor
 
-- **Roles** (`docs/adr/0010`): `SUPERADMIN > ADMIN > INTERNAL > CLIENT`. Modelo "Opera/Gestiona/Manda". Sección `users` = `ADMIN+`; secciones de negocio = `INTERNAL+`. Helpers en `src/lib/permissions.ts` (`can`, `canManageUser`, `isStaff`, `isAdmin`, `canViewCosts`).
+- **Roles** (`docs/adr/0010`, refinado en **`0011`**): `SUPERADMIN > ADMIN > INTERNAL > CLIENT`. Modelo "Opera/Gestiona/Manda". **INTERNAL = trabajador que solo reporta tiempos** (v1.18.0): ve **Dashboard (recortado) + Tiempos** y nada más — sin clientes, proyectos, reportes ni asistente (fuera del menú **y** bloqueado por URL con `requireStaffView`). No accede al **catálogo** de tareas, pero **sí al detalle (solo lectura) de las tareas que le tocan** (responsable o con tiempo suyo; guard de propiedad en `tasks/[id]`). Reporta por formulario manual **o cronómetro** (control proyecto→tarea en `/times`, `start-timer.tsx`; se detiene en el indicador global). Sección `users`/`rates` = `ADMIN+`. Helpers en `src/lib/permissions.ts` (`can`, `canManageUser`, `isStaff`, `isAdmin`, `canViewCosts`) y guard `requireStaffView(section)` en `auth-guards.ts`.
 - **Importes € = ADMIN+** (v1.17.0, decisión [13], plan 36): los costes (€) y las tarifas (€/h) solo los ve ADMIN+. INTERNAL registra tiempos y elige tarifa por **nombre/ámbito**, sin importes; en componentes cliente los importes **no se envían al navegador** (se cortan en el servidor, no se ocultan en UI). Regla en `canViewCosts` — cualquier pantalla nueva con importes debe condicionar con ella.
 - **Patrón de permisos de negocio** (referencia: módulo `clients`): rutas/acciones con `requireStaff()` + comprobación por acción `can(role, action, section)` (también dentro de cada server action). `INTERNAL` obtiene `view/create/update`; `delete` solo `ADMIN+`. Es la plantilla a replicar en los siguientes módulos de negocio.
 - **Borrado sin cascada**: bloquea si el registro tiene datos vinculados (se desactiva en su lugar). Incluye las **relaciones de auditoría inversas** (`deleteUser` cuenta `createdClients/updatedClients/createdProjects/updatedProjects/createdTasks/updatedTasks`; al añadir un módulo nuevo con auditoría hay que sumar sus relaciones inversas aquí). Reasignaciones que romperían la integridad también se bloquean (p. ej. cambiar el cliente de un proyecto con reportes/tarifas).

@@ -14,14 +14,14 @@ El proyecto tiene la documentación funcional/UX cerrada, el rework de acceso y 
 
 ```text
 Fase actual: Fase 4 - Implementación del MVP
-Punto actual: MVP cerrado y pulido (saneamiento completado: tarifas, datepicker y costes por rol)
-Versión: 1.17.0
+Punto actual: MVP cerrado y pulido; rol INTERNAL afinado (solo reporta tiempos)
+Versión: 1.18.0
 ```
 
 Último hito completado:
 
 ```text
-Costes solo ADMIN+ [13] (v1.17.0): decisión de negocio cerrada. INTERNAL registra tiempos y elige tarifa por nombre/ámbito, pero no ve ningún importe (ni €/h de tarifas ni costes) en toda la app; en el selector de tarifas los importes ni siquiera viajan al navegador. Regla centralizada en canViewCosts (permissions.ts). Con esto queda COMPLETADO el saneamiento del MVP.
+Rol INTERNAL restringido (v1.18.0, ADR 0011): un INTERNAL es un trabajador que solo reporta sus tiempos. Ve Dashboard (recortado) + Tiempos y nada más — sin clientes, proyectos, tareas, reportes ni asistente (fuera del menú y bloqueado por URL). Registra por el formulario manual. Complementa la decisión de costes solo-ADMIN+ (v1.17.0).
 ```
 
 Próximo paso:
