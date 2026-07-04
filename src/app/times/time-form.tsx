@@ -3,12 +3,14 @@
 import { useActionState, useMemo, useState } from "react";
 
 import { RATE_SCOPE_LABELS, formatHourlyRate } from "@/app/rates/status";
+import { DateField } from "@/components/form/date-field";
 import { AlertBanner } from "@/components/feedback/alert-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { formatSpanishDateInput } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 import type { TimeFormState } from "./actions";
@@ -43,7 +45,7 @@ type TimeFormProps = {
   };
 };
 
-const todayInput = () => new Date().toISOString().slice(0, 10);
+const todayInput = () => formatSpanishDateInput(new Date());
 
 // Cajas numéricas compactas y centradas, compartidas por los campos de duración
 // (Horas/Minutos) y de intervalo (HH:MM) para un aspecto uniforme. El ancho fijo
@@ -197,10 +199,9 @@ export function TimeForm({
 
           <div className="grid gap-2">
             <Label htmlFor="workDate">Fecha</Label>
-            <Input
+            <DateField
               id="workDate"
               name="workDate"
-              type="date"
               defaultValue={value("workDate", base.workDate ?? todayInput())}
               required
             />

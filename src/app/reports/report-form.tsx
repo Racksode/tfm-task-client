@@ -2,10 +2,10 @@
 
 import { useActionState, useMemo, useState } from "react";
 
+import { DateField } from "@/components/form/date-field";
 import { AlertBanner } from "@/components/feedback/alert-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 
@@ -130,10 +130,9 @@ export function ReportForm({
 
           <div className="grid gap-2">
             <Label htmlFor="periodStart">Inicio del periodo</Label>
-            <Input
+            <DateField
               id="periodStart"
               name="periodStart"
-              type="date"
               defaultValue={value("periodStart", base.periodStart ?? "")}
               required
             />
@@ -141,10 +140,9 @@ export function ReportForm({
 
           <div className="grid gap-2">
             <Label htmlFor="periodEnd">Fin del periodo</Label>
-            <Input
+            <DateField
               id="periodEnd"
               name="periodEnd"
-              type="date"
               defaultValue={value("periodEnd", base.periodEnd ?? "")}
               required
             />

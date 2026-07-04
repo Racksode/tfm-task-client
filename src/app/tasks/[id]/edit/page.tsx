@@ -6,6 +6,7 @@ import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
+import { formatSpanishDateInput } from "@/lib/dates";
 import { can, STAFF_ROLES } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
@@ -17,8 +18,7 @@ type EditTaskPageProps = {
   params: Promise<{ id: string }>;
 };
 
-const toDateInput = (date: Date | null) =>
-  date ? date.toISOString().slice(0, 10) : null;
+const toDateInput = (date: Date | null) => formatSpanishDateInput(date);
 
 export default async function EditTaskPage({ params }: EditTaskPageProps) {
   const session = await requireStaff();

@@ -3,6 +3,7 @@
 import { TaskPriority, TaskStatus } from "@prisma/client";
 import { useActionState } from "react";
 
+import { DateField } from "@/components/form/date-field";
 import { AlertBanner } from "@/components/feedback/alert-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -154,20 +155,18 @@ export function TaskForm({
 
           <div className="grid gap-2">
             <Label htmlFor="functionalStart">Inicio</Label>
-            <Input
+            <DateField
               id="functionalStart"
               name="functionalStart"
-              type="date"
               defaultValue={value("functionalStart", base.functionalStart ?? "")}
             />
           </div>
 
           <div className="grid gap-2">
             <Label htmlFor="functionalEnd">Fin</Label>
-            <Input
+            <DateField
               id="functionalEnd"
               name="functionalEnd"
-              type="date"
               defaultValue={value("functionalEnd", base.functionalEnd ?? "")}
             />
           </div>

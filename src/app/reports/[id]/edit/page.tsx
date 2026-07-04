@@ -8,6 +8,7 @@ import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { formatSpanishDateInput } from "@/lib/dates";
 
 import { updateReport } from "../../actions";
 import { DeleteReportDialog } from "../../delete-report-dialog";
@@ -16,11 +17,6 @@ import { ReportForm } from "../../report-form";
 type EditReportPageProps = {
   params: Promise<{ id: string }>;
 };
-
-const pad = (n: number) => String(n).padStart(2, "0");
-
-const toDateInput = (date: Date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 export default async function EditReportPage({ params }: EditReportPageProps) {
   const session = await requireStaff();
@@ -73,8 +69,8 @@ export default async function EditReportPage({ params }: EditReportPageProps) {
     id: report.id,
     clientId: report.clientId,
     projectId: report.projectId,
-    periodStart: toDateInput(report.periodStart),
-    periodEnd: toDateInput(report.periodEnd),
+    periodStart: formatSpanishDateInput(report.periodStart),
+    periodEnd: formatSpanishDateInput(report.periodEnd),
     functionalSummary: report.functionalSummary,
     visibleToClient: report.visibleToClient,
   };
