@@ -53,11 +53,15 @@ const todayInput = () => formatSpanishDateInput(new Date());
 // eso ambos modos envuelven el input en `flex items-center gap-2`.
 const timeFieldClass = "w-16 text-center";
 
+// Con importe → «Estándar — Sistema · 65,00 €/h»; sin importe (rol sin permiso
+// de costes, hourlyAmount llega null) → «Estándar — Sistema».
 const rateLabel = (rate: RateOption) =>
-  `${rate.name} — ${RATE_SCOPE_LABELS[rate.scope]} · ${formatHourlyRate(
-    rate.hourlyAmount,
-    rate.currency,
-  )}`;
+  rate.hourlyAmount !== null
+    ? `${rate.name} — ${RATE_SCOPE_LABELS[rate.scope]} · ${formatHourlyRate(
+        rate.hourlyAmount,
+        rate.currency,
+      )}`
+    : `${rate.name} — ${RATE_SCOPE_LABELS[rate.scope]}`;
 
 export function TimeForm({
   action,
@@ -117,6 +121,10 @@ export function TimeForm({
   // tras cambiar de tarea), se muestra igualmente para no perder la selección.
   const selectedMissing =
     rateId.length > 0 && !visibleRates.some((rate) => rate.id === rateId);
+
+  // Cuando el rol no ve importes, las tarifas llegan sin hourlyAmount; la opción
+  // vacía tampoco menciona el coste.
+  const hidesAmounts = rates.some((rate) => rate.hourlyAmount === null);
 
   const initialMode =
     (state.values?.mode as Mode | undefined) ?? base.mode ?? "duration";
@@ -215,7 +223,9 @@ export function TimeForm({
               value={rateId}
               onChange={(event) => setRateId(event.target.value)}
             >
-              <option value="">Sin tarifa (sin coste)</option>
+              <option value="">
+                {hidesAmounts ? "Sin tarifa" : "Sin tarifa (sin coste)"}
+              </option>
               {selectedMissing ? (
                 <option value={rateId}>Tarifa guardada (no disponible)</option>
               ) : null}

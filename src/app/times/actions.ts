@@ -7,7 +7,7 @@ import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth-guards";
 import { parseSpanishDate } from "@/lib/dates";
 import { setFlash } from "@/lib/flash";
-import { can, isAdmin } from "@/lib/permissions";
+import { can, canViewCosts, isAdmin } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
 import {
@@ -572,7 +572,9 @@ export const stopTimer = async () => {
     redirect("/times");
   }
 
-  if (result.priced) {
+  if (result.priced || !canViewCosts(session.user.role)) {
+    // Quien no ve costes [13] recibe siempre el mensaje normal: el aviso de
+    // "sin coste" habla de tarifas que su rol ni ve ni puede gestionar.
     await setFlash(
       "success",
       `Cronómetro detenido: ${formatDuration(result.minutes)} registrados.`,

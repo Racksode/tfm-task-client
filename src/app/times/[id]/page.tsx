@@ -9,7 +9,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth-guards";
-import { can, isAdmin } from "@/lib/permissions";
+import { can, canViewCosts, isAdmin } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { getSectionAccent } from "@/lib/section-config";
 import { cn } from "@/lib/utils";
@@ -88,6 +88,7 @@ export default async function TimeDetailPage({ params }: TimeDetailPageProps) {
   }
 
   const canEdit = can(role, "update", "times") && (isAdmin(role) || owned);
+  const showCosts = canViewCosts(role);
   const accent = cn("border-l-4", getSectionAccent("times"));
 
   return (
@@ -162,23 +163,30 @@ export default async function TimeDetailPage({ params }: TimeDetailPageProps) {
                 {entry.endedAt ? formatTime(entry.endedAt) : "—"}
               </Field>
               <Field label="Tarifa aplicada">
-                {entry.appliedHourlyRate ? (
-                  <>
-                    {entry.rate ? `${entry.rate.name} · ` : ""}
-                    {formatHourlyRate(
-                      Number(entry.appliedHourlyRate),
-                      entry.rate?.currency,
-                    )}
-                  </>
+                {showCosts ? (
+                  entry.appliedHourlyRate ? (
+                    <>
+                      {entry.rate ? `${entry.rate.name} · ` : ""}
+                      {formatHourlyRate(
+                        Number(entry.appliedHourlyRate),
+                        entry.rate?.currency,
+                      )}
+                    </>
+                  ) : (
+                    "—"
+                  )
                 ) : (
-                  "—"
+                  // INTERNAL ve qué tarifa se aplicó (nombre), nunca el importe.
+                  (entry.rate?.name ?? "—")
                 )}
               </Field>
-              <Field label="Coste estimado">
-                {entry.estimatedCost
-                  ? formatCurrency(Number(entry.estimatedCost))
-                  : "—"}
-              </Field>
+              {showCosts ? (
+                <Field label="Coste estimado">
+                  {entry.estimatedCost
+                    ? formatCurrency(Number(entry.estimatedCost))
+                    : "—"}
+                </Field>
+              ) : null}
               <div className="sm:col-span-2">
                 <Field label="Descripción">
                   {entry.description ? (

@@ -19,7 +19,7 @@ import {
 import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { readFlash } from "@/lib/flash";
-import { can, isAdmin } from "@/lib/permissions";
+import { can, canViewCosts, isAdmin } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
 import { DeleteTimeDialog } from "./delete-time-dialog";
@@ -39,6 +39,7 @@ export default async function TimesPage() {
   const canUpdate = can(role, "update", "times");
   const canDelete = can(role, "delete", "times");
   const seesAll = isAdmin(role);
+  const showCosts = canViewCosts(role);
 
   const flash = await readFlash();
 
@@ -99,7 +100,9 @@ export default async function TimesPage() {
                 <TableHead>Proyecto</TableHead>
                 <TableHead>Fecha</TableHead>
                 <TableHead>Duración</TableHead>
-                <TableHead className="text-right">Coste</TableHead>
+                {showCosts ? (
+                  <TableHead className="text-right">Coste</TableHead>
+                ) : null}
                 {seesAll ? <TableHead>Usuario</TableHead> : null}
                 <TableHead>Tipo</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
@@ -109,7 +112,7 @@ export default async function TimesPage() {
               {entries.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={seesAll ? 8 : 7}
+                    colSpan={6 + (showCosts ? 1 : 0) + (seesAll ? 1 : 0)}
                     className="text-center text-muted-foreground"
                   >
                     No hay tiempos registrados. Registra el primero para empezar.
@@ -171,11 +174,13 @@ export default async function TimesPage() {
                       <TableCell>{entry.task.project.name}</TableCell>
                       <TableCell>{formatDate(entry.workDate)}</TableCell>
                       <TableCell>{formatDuration(entry.durationMinutes)}</TableCell>
-                      <TableCell className="text-right">
-                        {entry.estimatedCost
-                          ? formatCurrency(Number(entry.estimatedCost))
-                          : "—"}
-                      </TableCell>
+                      {showCosts ? (
+                        <TableCell className="text-right">
+                          {entry.estimatedCost
+                            ? formatCurrency(Number(entry.estimatedCost))
+                            : "—"}
+                        </TableCell>
+                      ) : null}
                       {seesAll ? (
                         <TableCell>{entry.user.name}</TableCell>
                       ) : null}
@@ -188,7 +193,7 @@ export default async function TimesPage() {
                   );
                 })
               )}
-              {entries.length > 0 ? (
+              {entries.length > 0 && showCosts ? (
                 <TableRow className="bg-muted/30 hover:bg-muted/30">
                   <TableCell colSpan={4} className="text-right font-medium">
                     Total estimado

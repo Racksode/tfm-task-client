@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth-guards";
-import { can, isAdmin } from "@/lib/permissions";
+import { can, canViewCosts, isAdmin } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { getSectionAccent } from "@/lib/section-config";
 import { cn } from "@/lib/utils";
@@ -271,11 +271,15 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
                         >
                           {entry.task.title}
                         </Link>
-                        <span className="text-right text-muted-foreground">
-                          {entry.estimatedCost
-                            ? formatCurrency(Number(entry.estimatedCost))
-                            : "—"}
-                        </span>
+                        {canViewCosts(role) ? (
+                          <span className="text-right text-muted-foreground">
+                            {entry.estimatedCost
+                              ? formatCurrency(Number(entry.estimatedCost))
+                              : "—"}
+                          </span>
+                        ) : (
+                          <span />
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -285,7 +289,11 @@ export default async function ProjectDetailPage({ params }: ProjectDetailPagePro
                       {formatDurationFixed(totalMinutes)}
                     </span>
                     <span />
-                    <span className="text-right">{formatCurrency(totalCost)}</span>
+                    {canViewCosts(role) ? (
+                      <span className="text-right">{formatCurrency(totalCost)}</span>
+                    ) : (
+                      <span />
+                    )}
                   </div>
                 </div>
               )}

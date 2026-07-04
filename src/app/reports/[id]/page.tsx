@@ -17,7 +17,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth-guards";
-import { can } from "@/lib/permissions";
+import { can, canViewCosts } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { getSectionAccent } from "@/lib/section-config";
 import { cn } from "@/lib/utils";
@@ -193,11 +193,13 @@ export default async function ReportDetailPage({ params }: ReportDetailPageProps
               <Field label="Horas">
                 {report.totalHours ? formatHours(Number(report.totalHours)) : "—"}
               </Field>
-              <Field label="Coste estimado">
-                {report.estimatedCost
-                  ? formatCurrency(Number(report.estimatedCost))
-                  : "—"}
-              </Field>
+              {canViewCosts(role) ? (
+                <Field label="Coste estimado">
+                  {report.estimatedCost
+                    ? formatCurrency(Number(report.estimatedCost))
+                    : "—"}
+                </Field>
+              ) : null}
               <Field label="Visible para el cliente">
                 {report.visibleToClient ? "Sí" : "No"}
               </Field>

@@ -7,7 +7,7 @@ import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
-import { can } from "@/lib/permissions";
+import { can, canViewCosts } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
 import { createTimeEntry } from "../actions";
@@ -85,7 +85,7 @@ export default async function NewTimePage({ searchParams }: NewTimePageProps) {
           action={createTimeEntry}
           projects={projectOptions}
           tasks={taskOptions}
-          rates={toRateOptions(rates)}
+          rates={toRateOptions(rates, canViewCosts(session.user.role))}
           defaultValues={taskId ? { taskId } : undefined}
           submitLabel="Grabar tiempo"
           dismissMs={appConfig.alertAutoDismissMs}
