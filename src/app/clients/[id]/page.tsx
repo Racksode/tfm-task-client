@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { requireStaff } from "@/lib/auth-guards";
+import { requireStaffView } from "@/lib/auth-guards";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { getSectionAccent } from "@/lib/section-config";
@@ -43,7 +43,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export default async function ClientDetailPage({ params }: ClientDetailPageProps) {
-  const session = await requireStaff();
+  const session = await requireStaffView("clients");
   const role = session.user.role;
   const { id } = await params;
 

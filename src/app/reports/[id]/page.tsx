@@ -16,7 +16,7 @@ import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { requireStaff } from "@/lib/auth-guards";
+import { requireStaffView } from "@/lib/auth-guards";
 import { can, canViewCosts } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { getSectionAccent } from "@/lib/section-config";
@@ -60,7 +60,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 }
 
 export default async function ReportDetailPage({ params }: ReportDetailPageProps) {
-  const session = await requireStaff();
+  const session = await requireStaffView("reports");
   const role = session.user.role;
   const { id } = await params;
 

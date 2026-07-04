@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { requireStaff } from "@/lib/auth-guards";
+import { requireStaffView } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { readFlash } from "@/lib/flash";
 import { can, canViewCosts } from "@/lib/permissions";
@@ -33,7 +33,7 @@ const formatDate = (date: Date) =>
   new Intl.DateTimeFormat("es-ES", { dateStyle: "short" }).format(date);
 
 export default async function ReportsPage() {
-  const session = await requireStaff();
+  const session = await requireStaffView("reports");
   const role = session.user.role;
   const canUpdate = can(role, "update", "reports");
   const canDelete = can(role, "delete", "reports");
