@@ -58,6 +58,7 @@ Consolidación de la lista **Mejoras TFM UI/UX** del usuario y de las líneas fu
 18. 🟠 **[15] Ampliar el dashboard**: más métricas/gráficas, toggle **Semana/Mes** en la gráfica de horas, **tendencia** en los KPIs de proyectos/tareas (counts) y filtros.
 19. 🟠 **[18] Ampliar el soporte IA**: generar cliente, proyecto, tarea y tiempos, y **buscar** cliente/proyecto/tarea/tiempos (hoy el asistente solo registra tiempo).
 20. ⚪ **[14] Importador** de tareas, reportes, etc. (CSV/Excel).
+21. ⚪ **Sistema multi-idioma (i18n)** *(nuevo)*: toda la UI está hoy en español hardcodeado (textos en JSX, mensajes de las server actions, labels, formateadores `es-ES`). Internacionalizar requiere extraer todos los textos a catálogos de traducción (p. ej. `next-intl` o `next-i18next`), gestionar el locale (preferencia por usuario o navegador) y parametrizar los formateadores de fecha/número/moneda. Cambio transversal y grande; conviene abordarlo como fase propia. Los `Intl.*` ya usados facilitan la parte de formato.
 
 > Nota: varios de estos ítems ya aparecían dispersos en las secciones temáticas de abajo (paginación, búsqueda, estética del portal, versionado automático); esta cola es la vista **accionable y priorizada**, y las secciones temáticas quedan como contexto.
 
@@ -159,6 +160,12 @@ Aspectos que probablemente variarán según proyecto:
 ## Versionado y entrega
 
 - Automatizar el versionado (`versión.subversión.revisión`) con `release-please` o `semantic-release`: bump, changelog y tag automáticos al mergear a `main`, a partir de los tipos de commit (`feat` → subversión, `fix` → revisión, `BREAKING` → versión). Implica añadir tooling de CI/CD (tarea aparte y aprobada). De momento el versionado es manual en `src/lib/config.ts` (ver "Convención de versionado" en el README).
+
+---
+
+## Deuda técnica
+
+- **Fechas "solo-día" como `@db.Date` (TZ-agnóstico)** *(revisión Codex, v1.16.5)*: las fechas de solo día (`project.startDate/expectedEndDate`, `task.functionalStart/functionalEnd`, `report.periodStart/End`, `timeEntry.workDate`) se guardan como `DateTime`, lo que es frágil ante zona horaria. Hoy conviven filas legacy con **medianoche UTC** (ruta antigua `new Date("aaaa-mm-dd")`) y nuevas con **medianoche local** (`parseSpanishDate`). En el despliegue actual (Europe/Madrid, offset +) `formatSpanishDateInput` (getters locales) muestra ambas en el día correcto → **no hay bug visible**. Pero en un despliegue con **offset negativo** las filas legacy retrocederían un día al editarlas. Arreglo definitivo: migrar esas columnas a **`@db.Date`** de Postgres (tipo *date*, sin hora/TZ) con una migración `USING (col AT TIME ZONE 'Europe/Madrid')::date`, y ajustar los helpers de `src/lib/dates.ts` a getters UTC para esos campos. Alternativa ligera (no portable): normalizar todo a medianoche local. No bloquea el MVP mono-despliegue.
 
 ---
 
