@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { requireStaff } from "@/lib/auth-guards";
+import { requireStaffView } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { readFlash } from "@/lib/flash";
 import { can } from "@/lib/permissions";
@@ -33,7 +33,7 @@ const formatDate = (date: Date) =>
   new Intl.DateTimeFormat("es-ES", { dateStyle: "short" }).format(date);
 
 export default async function TasksPage() {
-  const session = await requireStaff();
+  const session = await requireStaffView("tasks");
   const role = session.user.role;
   const canUpdate = can(role, "update", "tasks");
   const canDelete = can(role, "delete", "tasks");

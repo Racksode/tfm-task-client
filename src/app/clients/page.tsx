@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { requireStaff } from "@/lib/auth-guards";
+import { requireStaffView } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { readFlash } from "@/lib/flash";
 import { can } from "@/lib/permissions";
@@ -36,7 +36,7 @@ const StatusBadge = ({ status }: { status: ClientStatus }) =>
   );
 
 export default async function ClientsPage() {
-  const session = await requireStaff();
+  const session = await requireStaffView("clients");
   const role = session.user.role;
   const canUpdate = can(role, "update", "clients");
   const canDelete = can(role, "delete", "clients");
