@@ -1,6 +1,6 @@
 "use server";
 
-import { RateScope, RateStatus } from "@prisma/client";
+import { Prisma, RateScope, RateStatus } from "@prisma/client";
 import { redirect } from "next/navigation";
 
 import { requireStaff } from "@/lib/auth-guards";
@@ -78,6 +78,23 @@ const siblingDefaultWhere = (data: ValidatedInput) => {
   }
   return { scope: RateScope.SYSTEM };
 };
+
+/**
+ * Invariante [10.1]: el sistema debe conservar siempre una tarifa de ámbito
+ * SYSTEM activa y predeterminada; sin ella el cronómetro guarda registros sin
+ * coste. `countSystemDefault` la cuenta dentro de la transacción y
+ * `LastSystemDefaultError` (centinela) revierte la operación que la dejaría a 0.
+ */
+const countSystemDefault = (tx: Prisma.TransactionClient) =>
+  tx.rate.count({
+    where: {
+      scope: RateScope.SYSTEM,
+      status: RateStatus.ACTIVE,
+      isDefault: true,
+    },
+  });
+
+class LastSystemDefaultError extends Error {}
 
 const validate = async (
   values: RateFormValues,
@@ -175,14 +192,27 @@ export const createRate = async (
   const { data } = validation;
 
   await prisma.$transaction(async (tx) => {
+    // Auto-marcado [10.1]: si se crea la primera tarifa de sistema y no hay
+    // ninguna predeterminada activa, esta queda como predeterminada para
+    // garantizar que el sistema siempre tenga una.
+    let toCreate = data;
+    if (
+      data.scope === RateScope.SYSTEM &&
+      !data.isDefault &&
+      data.status === RateStatus.ACTIVE &&
+      (await countSystemDefault(tx)) === 0
+    ) {
+      toCreate = { ...data, isDefault: true };
+    }
+
     // Solo una predeterminada por ámbito: al marcar esta, se desmarcan las demás.
-    if (data.isDefault) {
+    if (toCreate.isDefault) {
       await tx.rate.updateMany({
-        where: siblingDefaultWhere(data),
+        where: siblingDefaultWhere(toCreate),
         data: { isDefault: false },
       });
     }
-    await tx.rate.create({ data });
+    await tx.rate.create({ data: toCreate });
   });
 
   await setFlash("success", "Tarifa creada correctamente.");
@@ -212,23 +242,45 @@ export const updateRate = async (
 
   const current = await prisma.rate.findUnique({
     where: { id: rateId },
-    select: { id: true },
+    select: { id: true, scope: true, status: true, isDefault: true },
   });
   if (!current) {
     return invalid(values, "La tarifa indicada no existe.");
   }
   const { data } = validation;
 
-  await prisma.$transaction(async (tx) => {
-    // Solo una predeterminada por ámbito: al marcar esta, se desmarcan las demás.
-    if (data.isDefault) {
-      await tx.rate.updateMany({
-        where: { ...siblingDefaultWhere(data), NOT: { id: rateId } },
-        data: { isDefault: false },
-      });
+  // Solo importa el invariante si esta tarifa contaba como la predeterminada de
+  // sistema (activa); así no se bloquean ediciones de tarifas ajenas cuando el
+  // sistema ya estuviera sin predeterminada (ese estado lo cubre el banner).
+  const wasSystemDefault =
+    current.scope === RateScope.SYSTEM &&
+    current.status === RateStatus.ACTIVE &&
+    current.isDefault;
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      // Solo una predeterminada por ámbito: al marcar esta, se desmarcan las demás.
+      if (data.isDefault) {
+        await tx.rate.updateMany({
+          where: { ...siblingDefaultWhere(data), NOT: { id: rateId } },
+          data: { isDefault: false },
+        });
+      }
+      await tx.rate.update({ where: { id: rateId }, data });
+
+      if (wasSystemDefault && (await countSystemDefault(tx)) === 0) {
+        throw new LastSystemDefaultError();
+      }
+    });
+  } catch (error) {
+    if (error instanceof LastSystemDefaultError) {
+      return invalid(
+        values,
+        "No puedes dejar el sistema sin una tarifa predeterminada activa. Marca otra tarifa de sistema como predeterminada antes de este cambio.",
+      );
     }
-    await tx.rate.update({ where: { id: rateId }, data });
-  });
+    throw error;
+  }
 
   await setFlash("success", "Tarifa actualizada correctamente.");
   redirect("/rates");
@@ -250,16 +302,39 @@ export const deleteRate = async (formData: FormData) => {
 
   const target = await prisma.rate.findUnique({
     where: { id: rateId },
-    select: { id: true },
+    select: { id: true, scope: true, status: true, isDefault: true },
   });
   if (!target) {
     await setFlash("error", "La tarifa indicada no existe.");
     redirect("/rates");
   }
 
+  const wasSystemDefault =
+    target.scope === RateScope.SYSTEM &&
+    target.status === RateStatus.ACTIVE &&
+    target.isDefault;
+
   // TimeEntry.rateId usa onDelete: SetNull (el coste vive como snapshot), así que
   // borrar una tarifa solo desvincula los registros: el borrado es siempre seguro.
-  await prisma.rate.delete({ where: { id: rateId } });
+  // Se bloquea, eso sí, borrar la última predeterminada de sistema [10.1].
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.rate.delete({ where: { id: rateId } });
+      if (wasSystemDefault && (await countSystemDefault(tx)) === 0) {
+        throw new LastSystemDefaultError();
+      }
+    });
+  } catch (error) {
+    if (error instanceof LastSystemDefaultError) {
+      await setFlash(
+        "error",
+        "No puedes eliminar la única tarifa predeterminada de sistema. Designa otra antes de eliminarla.",
+      );
+      redirect("/rates");
+    }
+    throw error;
+  }
+
   await setFlash("success", "Tarifa eliminada correctamente.");
   redirect("/rates");
 };
