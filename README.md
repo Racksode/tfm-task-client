@@ -14,8 +14,8 @@ El proyecto tiene la documentación funcional/UX cerrada, el rework de acceso y 
 
 ```text
 Fase actual: Fase 4 - Implementación del MVP
-Punto actual: hoja de ruta funcional completa; rediseño visual 1A aplicado
-Versión: 1.16.0
+Punto actual: hoja de ruta funcional completa; rediseño visual 1A a fondo aplicado
+Versión: 1.16.3
 ```
 
 Último hito completado:
@@ -27,7 +27,7 @@ Rediseño visual 1A a fondo (Claude Design): AppShell global con sidebar navy y 
 Próximo paso:
 
 ```text
-Mejoras futuras anotadas: tarifas automáticas por horario (Opción C), export PDF del reporte y pulido estético del portal.
+MVP funcionalmente completo y defendible. Antes de darlo por "cerrado y pulido", saneamiento de lo existente (no features nuevas): revisar el sistema de tarifas (no aplica bien / no filtra por ámbito) — siguiente tarea —, bug del datepicker (fecha a mano da error) y decidir si INTERNAL ve costes. Resto de mejoras priorizadas en docs/backlog/01-mejoras-futuras.md.
 ```
 
 Referencia de planificación:
