@@ -18,7 +18,7 @@ import {
 import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { readFlash } from "@/lib/flash";
-import { can } from "@/lib/permissions";
+import { can, canViewCosts } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
 import { DeleteReportDialog } from "./delete-report-dialog";
@@ -85,7 +85,9 @@ export default async function ReportsPage() {
                 <TableHead>Proyecto</TableHead>
                 <TableHead>Periodo</TableHead>
                 <TableHead className="text-right">Horas</TableHead>
-                <TableHead className="text-right">Coste</TableHead>
+                {canViewCosts(role) ? (
+                  <TableHead className="text-right">Coste</TableHead>
+                ) : null}
                 <TableHead>Estado</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
@@ -94,7 +96,7 @@ export default async function ReportsPage() {
               {reports.length === 0 ? (
                 <TableRow>
                   <TableCell
-                    colSpan={7}
+                    colSpan={canViewCosts(role) ? 7 : 6}
                     className="text-center text-muted-foreground"
                   >
                     No hay reportes. Crea el primero para empezar.
@@ -160,11 +162,13 @@ export default async function ReportsPage() {
                       <TableCell className="text-right">
                         {report.totalHours ? formatHours(Number(report.totalHours)) : "—"}
                       </TableCell>
-                      <TableCell className="text-right">
-                        {report.estimatedCost
-                          ? formatCurrency(Number(report.estimatedCost))
-                          : "—"}
-                      </TableCell>
+                      {canViewCosts(role) ? (
+                        <TableCell className="text-right">
+                          {report.estimatedCost
+                            ? formatCurrency(Number(report.estimatedCost))
+                            : "—"}
+                        </TableCell>
+                      ) : null}
                       <TableCell>
                         <Badge className={REPORT_STATUS_BADGE[report.status]}>
                           {REPORT_STATUS_LABELS[report.status]}

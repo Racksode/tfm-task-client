@@ -3,12 +3,14 @@ import { type Prisma, RateScope, RateStatus } from "@prisma/client";
 /**
  * Tarifa tal y como la consume el formulario y la resolución de defecto.
  * `hourlyAmount` ya viene como número (el `Decimal` de Prisma se serializa en la
- * página antes de pasarlo al componente cliente).
+ * página antes de pasarlo al componente cliente) o `null` cuando el rol no puede
+ * ver importes (decisión [13]: INTERNAL elige tarifa por nombre, sin €/h; el
+ * importe no debe viajar en el payload al navegador).
  */
 export type RateOption = {
   id: string;
   name: string;
-  hourlyAmount: number;
+  hourlyAmount: number | null;
   currency: string;
   scope: RateScope;
   status: RateStatus;
@@ -30,12 +32,19 @@ type RateRow = {
   projectId: string | null;
 };
 
-/** Serializa las tarifas de Prisma a `RateOption` (importe a número) para el form. */
-export const toRateOptions = (rates: RateRow[]): RateOption[] =>
+/**
+ * Serializa las tarifas de Prisma a `RateOption` para el form. Con
+ * `includeAmounts: false` (roles sin permiso de costes) el importe se envía a
+ * `null`: se elimina del payload, no solo de la UI.
+ */
+export const toRateOptions = (
+  rates: RateRow[],
+  includeAmounts = true,
+): RateOption[] =>
   rates.map((rate) => ({
     id: rate.id,
     name: rate.name,
-    hourlyAmount: Number(rate.hourlyAmount),
+    hourlyAmount: includeAmounts ? Number(rate.hourlyAmount) : null,
     currency: rate.currency,
     scope: rate.scope,
     status: rate.status,

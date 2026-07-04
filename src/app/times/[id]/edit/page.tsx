@@ -7,7 +7,7 @@ import { actionButtonClass } from "@/components/data/icon-action";
 import { AppShell } from "@/components/layout/app-shell";
 import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
-import { can, isAdmin } from "@/lib/permissions";
+import { can, canViewCosts, isAdmin } from "@/lib/permissions";
 import { formatSpanishDateInput } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 
@@ -89,10 +89,12 @@ export default async function EditTimePage({ params }: EditTimePageProps) {
   }
 
   // La tarifa guardada puede estar inactiva (no aparece en activeRates); se añade
-  // a las opciones para que el selector la conserve al editar.
-  const rateOptions: RateOption[] = toRateOptions(activeRates);
+  // a las opciones para que el selector la conserve al editar. Los importes solo
+  // viajan al navegador si el rol puede ver costes (decisión [13]).
+  const includeAmounts = canViewCosts(role);
+  const rateOptions: RateOption[] = toRateOptions(activeRates, includeAmounts);
   if (entry.rate && !rateOptions.some((rate) => rate.id === entry.rate!.id)) {
-    rateOptions.push(...toRateOptions([entry.rate]));
+    rateOptions.push(...toRateOptions([entry.rate], includeAmounts));
   }
 
   const projectOptions = projects.map((project) => ({

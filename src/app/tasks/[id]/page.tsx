@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth-guards";
-import { can, isAdmin } from "@/lib/permissions";
+import { can, canViewCosts, isAdmin } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { getSectionAccent } from "@/lib/section-config";
 import { cn } from "@/lib/utils";
@@ -260,27 +260,31 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
                           {formatDate(entry.workDate)} —{" "}
                           {formatDuration(entry.durationMinutes)}
                         </Link>
-                        <span className="text-muted-foreground">
-                          {entry.estimatedCost
-                            ? formatCurrency(Number(entry.estimatedCost))
-                            : "—"}
-                        </span>
+                        {canViewCosts(role) ? (
+                          <span className="text-muted-foreground">
+                            {entry.estimatedCost
+                              ? formatCurrency(Number(entry.estimatedCost))
+                              : "—"}
+                          </span>
+                        ) : null}
                       </li>
                     ))}
                   </ul>
-                  <div className="flex justify-between gap-4 border-t pt-2 font-medium">
-                    <span>Total estimado</span>
-                    <span>
-                      {formatCurrency(
-                        task.timeEntries.reduce(
-                          (sum, entry) =>
-                            sum +
-                            (entry.estimatedCost ? Number(entry.estimatedCost) : 0),
-                          0,
-                        ),
-                      )}
-                    </span>
-                  </div>
+                  {canViewCosts(role) ? (
+                    <div className="flex justify-between gap-4 border-t pt-2 font-medium">
+                      <span>Total estimado</span>
+                      <span>
+                        {formatCurrency(
+                          task.timeEntries.reduce(
+                            (sum, entry) =>
+                              sum +
+                              (entry.estimatedCost ? Number(entry.estimatedCost) : 0),
+                            0,
+                          ),
+                        )}
+                      </span>
+                    </div>
+                  ) : null}
                 </div>
               )}
             </CardContent>

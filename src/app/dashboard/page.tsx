@@ -31,6 +31,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { requireStaff } from "@/lib/auth-guards";
+import { canViewCosts } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 
@@ -109,6 +110,7 @@ function KpiCard({ label, value, icon: Icon, href, trend }: KpiCardProps) {
  */
 export default async function DashboardPage() {
   const session = await requireStaff();
+  const showCosts = canViewCosts(session.user.role);
 
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -183,7 +185,12 @@ export default async function DashboardPage() {
   return (
     <AppShell title="Dashboard" subtitle={`Resumen de ${monthLabel}`}>
       <div className="grid gap-5 p-8">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div
+          className={cn(
+            "grid gap-4 sm:grid-cols-2",
+            showCosts ? "xl:grid-cols-4" : "xl:grid-cols-3",
+          )}
+        >
           <KpiCard
             label={`Horas de ${monthLabel}`}
             value={formatHours(monthMinutes / 60)}
@@ -191,17 +198,19 @@ export default async function DashboardPage() {
             href="/times"
             trend={trendPct(monthMinutes, prevMinutes)}
           />
-          <KpiCard
-            label={`Coste estimado de ${monthLabel}`}
-            value={monthCost ? formatCurrency(Number(monthCost)) : "—"}
-            icon={Coins}
-            href="/times"
-            trend={
-              monthCost != null && prevCost != null
-                ? trendPct(Number(monthCost), Number(prevCost) || null)
-                : null
-            }
-          />
+          {showCosts ? (
+            <KpiCard
+              label={`Coste estimado de ${monthLabel}`}
+              value={monthCost ? formatCurrency(Number(monthCost)) : "—"}
+              icon={Coins}
+              href="/times"
+              trend={
+                monthCost != null && prevCost != null
+                  ? trendPct(Number(monthCost), Number(prevCost) || null)
+                  : null
+              }
+            />
+          ) : null}
           <KpiCard
             label="Proyectos activos"
             value={String(activeProjects)}
