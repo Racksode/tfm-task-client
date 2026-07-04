@@ -31,7 +31,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { requireStaff } from "@/lib/auth-guards";
-import { canViewCosts } from "@/lib/permissions";
+import { can, canViewCosts, isAdmin } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 
@@ -110,7 +110,13 @@ function KpiCard({ label, value, icon: Icon, href, trend }: KpiCardProps) {
  */
 export default async function DashboardPage() {
   const session = await requireStaff();
-  const showCosts = canViewCosts(session.user.role);
+  const role = session.user.role;
+  const showCosts = canViewCosts(role);
+  // INTERNAL no accede a proyectos/tareas/reportes: sus KPIs/tarjetas se
+  // muestran sin enlaces muertos y la card de reportes se oculta.
+  const canProjects = can(role, "view", "projects");
+  const canTasks = can(role, "view", "tasks");
+  const canReports = can(role, "view", "reports");
 
   const now = new Date();
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -160,7 +166,20 @@ export default async function DashboardPage() {
       },
     }),
     prisma.task.findMany({
-      where: { status: TaskStatus.IN_PROGRESS },
+      where: {
+        status: TaskStatus.IN_PROGRESS,
+        // ADMIN+ ve todas; el resto (INTERNAL) solo las que le tocan: donde es
+        // responsable o donde ha imputado tiempo. Así el enlace a la tarea
+        // siempre apunta a una que puede abrir (ver tasks/[id]).
+        ...(isAdmin(role)
+          ? {}
+          : {
+              OR: [
+                { responsibleId: session.user.id },
+                { timeEntries: { some: { userId: session.user.id } } },
+              ],
+            }),
+      },
       orderBy: { updatedAt: "desc" },
       take: 5,
       select: {
@@ -215,13 +234,13 @@ export default async function DashboardPage() {
             label="Proyectos activos"
             value={String(activeProjects)}
             icon={FolderKanban}
-            href="/projects"
+            href={canProjects ? "/projects" : undefined}
           />
           <KpiCard
             label="Tareas abiertas"
             value={String(openTasks)}
             icon={ListChecks}
-            href="/tasks"
+            href={canTasks ? "/tasks" : undefined}
           />
         </div>
 
@@ -268,8 +287,10 @@ export default async function DashboardPage() {
                   <p className="max-w-52 text-sm text-muted-foreground">
                     No tienes ningún cronómetro en marcha.
                   </p>
+                  {/* El cronómetro se inicia desde /times (control de proyecto→
+                      tarea) o desde el detalle de tarea (ADMIN+). */}
                   <Link
-                    href="/tasks"
+                    href="/times"
                     className="inline-flex items-center gap-2 rounded-[10px] bg-primary px-5 py-2.5 text-[13px] font-bold text-primary-foreground transition-colors hover:bg-primary/90"
                   >
                     <Play className="size-4" />
@@ -281,7 +302,8 @@ export default async function DashboardPage() {
           </Card>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className={cn("grid gap-4", canReports && "lg:grid-cols-2")}>
+          {canReports ? (
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0">
               <CardTitle>Reportes recientes</CardTitle>
@@ -347,16 +369,19 @@ export default async function DashboardPage() {
               )}
             </CardContent>
           </Card>
+          ) : null}
 
           <Card>
             <CardHeader className="flex-row items-center justify-between space-y-0">
               <CardTitle>Tareas en progreso</CardTitle>
-              <Link
-                href="/tasks"
-                className="text-[13px] font-semibold text-primary hover:underline"
-              >
-                Ver todas
-              </Link>
+              {canTasks ? (
+                <Link
+                  href="/tasks"
+                  className="text-[13px] font-semibold text-primary hover:underline"
+                >
+                  Ver todas
+                </Link>
+              ) : null}
             </CardHeader>
             <CardContent className="p-0 pb-2">
               {inProgressTasks.length === 0 ? (
@@ -376,7 +401,14 @@ export default async function DashboardPage() {
                   <TableBody>
                     {inProgressTasks.map((task) => (
                       <TableRow key={task.id}>
-                        <TableCell className="font-semibold">{task.title}</TableCell>
+                        <TableCell className="font-semibold">
+                          <Link
+                            href={`/tasks/${task.id}`}
+                            className="text-primary hover:underline"
+                          >
+                            {task.title}
+                          </Link>
+                        </TableCell>
                         <TableCell>{task.project.name}</TableCell>
                         <TableCell>
                           {task.responsible?.name ? (

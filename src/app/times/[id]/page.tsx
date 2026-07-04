@@ -131,21 +131,29 @@ export default async function TimeDetailPage({ params }: TimeDetailPageProps) {
             </CardHeader>
             <CardContent className="grid gap-4 sm:grid-cols-2">
               <Field label="Tarea">
-                <Link
-                  href={`/tasks/${entry.task.id}`}
-                  className="text-primary hover:underline"
-                >
-                  {entry.task.title}
-                </Link>
+                {can(role, "view", "tasks") ? (
+                  <Link
+                    href={`/tasks/${entry.task.id}`}
+                    className="text-primary hover:underline"
+                  >
+                    {entry.task.title}
+                  </Link>
+                ) : (
+                  entry.task.title
+                )}
               </Field>
               <Field label="Proyecto">{entry.task.project.name}</Field>
               <Field label="Usuario">
-                <Link
-                  href={`/users/${entry.user.id}`}
-                  className="text-primary hover:underline"
-                >
-                  {entry.user.name}
-                </Link>
+                {can(role, "view", "users") ? (
+                  <Link
+                    href={`/users/${entry.user.id}`}
+                    className="text-primary hover:underline"
+                  >
+                    {entry.user.name}
+                  </Link>
+                ) : (
+                  entry.user.name
+                )}
               </Field>
               <Field label="Tipo">
                 <Badge className={TIME_TYPE_BADGE[entry.type]}>
