@@ -1,3 +1,4 @@
+import { RateScope, RateStatus } from "@prisma/client";
 import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -47,20 +48,29 @@ export default async function RatesPage() {
   const canDelete = can(role, "delete", "rates");
   const flash = await readFlash();
 
-  const rates = await prisma.rate.findMany({
-    orderBy: [{ status: "asc" }, { name: "asc" }],
-    select: {
-      id: true,
-      name: true,
-      hourlyAmount: true,
-      currency: true,
-      scope: true,
-      status: true,
-      isDefault: true,
-      client: { select: { name: true } },
-      project: { select: { name: true } },
-    },
-  });
+  const [rates, systemDefaultCount] = await Promise.all([
+    prisma.rate.findMany({
+      orderBy: [{ status: "asc" }, { name: "asc" }],
+      select: {
+        id: true,
+        name: true,
+        hourlyAmount: true,
+        currency: true,
+        scope: true,
+        status: true,
+        isDefault: true,
+        client: { select: { name: true } },
+        project: { select: { name: true } },
+      },
+    }),
+    prisma.rate.count({
+      where: {
+        scope: RateScope.SYSTEM,
+        status: RateStatus.ACTIVE,
+        isDefault: true,
+      },
+    }),
+  ]);
 
   return (
     <AppShell
@@ -82,6 +92,14 @@ export default async function RatesPage() {
             message={flash.message}
             dismissMs={appConfig.alertAutoDismissMs}
             clearFlashOnShow
+          />
+        ) : null}
+
+        {systemDefaultCount === 0 ? (
+          <AlertBanner
+            type="warning"
+            message="No hay ninguna tarifa de sistema predeterminada. Sin ella, el cronómetro guardará registros sin coste. Crea una tarifa de ámbito Sistema y márcala como predeterminada."
+            dismissMs={0}
           />
         ) : null}
 
