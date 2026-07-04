@@ -165,7 +165,18 @@ Aspectos que probablemente variarán según proyecto:
 
 ## Deuda técnica
 
-- **Fechas "solo-día" como `@db.Date` (TZ-agnóstico)** *(revisión Codex, v1.16.5)*: las fechas de solo día (`project.startDate/expectedEndDate`, `task.functionalStart/functionalEnd`, `report.periodStart/End`, `timeEntry.workDate`) se guardan como `DateTime`, lo que es frágil ante zona horaria. Hoy conviven filas legacy con **medianoche UTC** (ruta antigua `new Date("aaaa-mm-dd")`) y nuevas con **medianoche local** (`parseSpanishDate`). En el despliegue actual (Europe/Madrid, offset +) `formatSpanishDateInput` (getters locales) muestra ambas en el día correcto → **no hay bug visible**. Pero en un despliegue con **offset negativo** las filas legacy retrocederían un día al editarlas. Arreglo definitivo: migrar esas columnas a **`@db.Date`** de Postgres (tipo *date*, sin hora/TZ) con una migración `USING (col AT TIME ZONE 'Europe/Madrid')::date`, y ajustar los helpers de `src/lib/dates.ts` a getters UTC para esos campos. Alternativa ligera (no portable): normalizar todo a medianoche local. No bloquea el MVP mono-despliegue.
+- **Fechas "solo-día" como `@db.Date` (TZ-agnóstico)** *(revisión Codex, v1.16.5)*: las fechas de solo día (`project.startDate/expectedEndDate`, `task.functionalStart/functionalEnd`, `report.periodStart/End`, `timeEntry.workDate`) se guardan como `DateTime`, lo que es frágil ante zona horaria. Hoy conviven filas legacy con **medianoche UTC** (ruta antigua `new Date("aaaa-mm-dd")`) y nuevas con **medianoche local** (`parseSpanishDate`). En el despliegue actual (Europe/Madrid, offset +) `formatSpanishDateInput` (getters locales) muestra ambas en el día correcto → **no hay bug visible**. Pero en un despliegue con **offset negativo** las filas legacy retrocederían un día al editarlas.
+
+  Arreglo definitivo: migrar esas columnas a **`@db.Date`** de Postgres (tipo *date*, sin hora/TZ), normalizando cada fila a su **día de calendario local** (el que la app ya muestra), y ajustar los helpers de `src/lib/dates.ts` a getters UTC para esos campos. Alternativa ligera (no portable): normalizar todo a medianoche local.
+
+  ⚠️ **Cuidado con la conversión SQL** (verificado en BD): estas columnas son `timestamp without time zone` y **guardan el instante en UTC**, con la sesión Postgres en `Etc/UTC`. Por tanto la conversión al día local es de **dos pasos** —adjuntar UTC y luego pasar a Madrid—:
+
+  ```sql
+  -- CORRECTO (legacy UTC-midnight y nuevas local-midnight → día local intacto):
+  (col AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Madrid')::date
+  ```
+
+  Un solo `col AT TIME ZONE 'Europe/Madrid'` **es incorrecto** para columnas *naive* (interpreta el valor como si ya fuera hora de Madrid y desplaza un día: p. ej. una fila local-midnight `2026-07-03 22:00` → `2026-07-03` en vez de `2026-07-04`). Validar siempre sobre una **copia** de la BD antes de aplicarlo. No bloquea el MVP mono-despliegue.
 
 ---
 
