@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Punto único para retomar el trabajo desde cualquier equipo.
 > Se actualiza al cerrar cada sesión/PR (ver checklist al final).
-> Última actualización: 2026-07-04 (o) — fix [10.1] tarifas (v1.16.4): predeterminada de sistema garantizada + avisos de coste.
+> Última actualización: 2026-07-04 (o) — fix [17] datepicker (v1.16.5): DateField con máscara dd/mm/aaaa y calendario.
 
 ## Cómo ponerse al día (equipo nuevo o nueva sesión)
 
@@ -17,7 +17,7 @@
 
 ## Estado actual
 
-- Versión: **1.16.4**.
+- Versión: **1.16.5**.
 - Documentación funcional/UX cerrada (`docs/10`–`docs/14`).
 - Base técnica: Next.js (App Router) + TypeScript + Prisma + PostgreSQL + Auth.js. UI con Tailwind + shadcn.
 - Acceso: login propio (`/login`), redirección por rol en `/`, `requireSession`/`requireStaff`/`requireAdmin` (`src/lib/auth-guards.ts`).
@@ -60,12 +60,13 @@ Reportes (planes 29), **Portal de cliente** (v1.12.0, plan 30), **Dashboard** (v
 - v1.16.2 — Dashboard: la gráfica semanal usa **límites de semana locales** (no UTC), coherentes con cómo se persiste `workDate` y con `monthStart`.
 - v1.16.3 — Asistente IA: el intérprete simulado resuelve **«anteayer»** (−2 d) y retira **«mañana»** (ambiguo con «por la mañana»), igualando los tokens del límite del cliente y del parser de fecha.
 - v1.16.4 — Tarifas [10.1] (plan 34, histórico 46): el coste quedaba en null si ningún nivel de la jerarquía tenía predeterminada. Enfoque "exigir predeterminada + avisar": se **garantiza siempre una tarifa de sistema predeterminada** (auto-marcado de la primera SYSTEM + guardas en create/update/delete que impiden dejar el sistema sin ella) y se **avisa** cuando el cronómetro guarda sin coste (flash `warning` + banner en `/rates`). 10.2 (filtro por ámbito) ya funcionaba; 10.3 (conceptos de trabajo) aplazado.
+- v1.16.5 — Datepicker [17] (plan 35, histórico 47): el `<input type="date">` nativo fallaba al teclear (comportamiento distinto por navegador/SO). Sustituido por un **datepicker propio** (`DateField`) en los 4 formularios: **máscara dd/mm/aaaa** (barras automáticas), **validación en vivo** (`aria-invalid`) y **calendario desplegable** (Popover + `react-day-picker` v10, locale es, dropdown mes/año — nuevos `ui/popover.tsx`/`ui/calendar.tsx` vía CLI shadcn). Parseo de fecha **unificado a medianoche local** en `src/lib/dates.ts` (`parseSpanishDate`/`formatSpanishDateInput`), que corrige de paso el off-by-one UTC de proyectos/tareas y elimina la pérdida silenciosa de fecha. Primera iteración (texto plano) descartada por UX antes de commitear.
 
 **Estado del MVP (valoración 2026-07-04):** la hoja de ruta funcional está **completa** y el MVP es entregable/defendible. Para declararlo "cerrado y pulido" quedan estos saneamientos —no son features nuevas, es corrección de lo existente—:
 
 1. ✅ **Sistema de tarifas [10.1]** — hecho en v1.16.4. (10.2 ya funcionaba; 10.3 aplazado como feature nueva.)
-2. 🔴 **Bug del datepicker** (backlog [17]): escribir la fecha a mano genera error. **Siguiente tarea sugerida.**
-3. 🟠 **Decisión de negocio [13]**: si `INTERNAL` ve costes (€) en reportes y dashboard.
+2. ✅ **Bug del datepicker [17]** — hecho en v1.16.5 (DateField con máscara + calendario).
+3. 🟠 **Decisión de negocio [13]**: si `INTERNAL` ve costes (€) en reportes y dashboard. **Siguiente (última del saneamiento).**
 
 El resto de mejoras (paginación, mostrar contraseña, control de cambios, importador, ampliar IA/dashboard, buscador, modo oscuro, PDF, Opción C…) son **mejoras futuras** no bloqueantes, registradas y priorizadas en `docs/backlog/01-mejoras-futuras.md` → sección **"Cola priorizada (2026-07-04)"** (3 niveles, de más simple a más complejo).
 

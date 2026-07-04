@@ -24,7 +24,7 @@ Consolidación de la lista **Mejoras TFM UI/UX** del usuario y de las líneas fu
 
 ### Nivel 1 — Rápidas (quick wins y bugs)
 
-1. 🔴 **[17] Bug del datepicker**: escribir la fecha a mano (sin elegirla del selector) genera error. Afecta a todos los formularios con fecha; relacionado con los inputs HH/MM. *Bug de entrada, corregir pronto.*
+1. ✅ **[17] Bug del datepicker** *(hecho, v1.16.5, plan 35)*: el `<input type="date">` nativo fallaba al teclear (comportamiento distinto por navegador/SO). Sustituido por un **datepicker propio** (`DateField`): máscara **dd/mm/aaaa** (barras automáticas), validación en vivo y **calendario desplegable** (Popover + react-day-picker, locale es), con parseo unificado a medianoche local (`src/lib/dates.ts`) y sin pérdida silenciosa en proyectos/tareas. *Pendiente menor: pulido visual fino del calendario en Safari (funcional; ajustes de ancho/appearance ya aplicados, revisar estética con calma).*
 2. 🔴 **[11] Indicador de "trabajando"** en acciones lentas de servidor/IA (regenerar resumen, recalcular, marcar revisado…): spinner o estado *pending* con `useFormStatus`. Hoy el cambio tarda y no hay feedback.
 3. 🔴 **[3] Click simple = ver** en los listados (el doble-clic a editar ya está). Reutiliza `ClickableRow`.
 4. 🟠 **[1] Mostrar/ocultar contraseña** (icono ojo) mientras se escribe, en login y en altas/edición (nunca recupera del servidor).
