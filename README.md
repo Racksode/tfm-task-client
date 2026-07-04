@@ -34,6 +34,10 @@ Referencia de planificación:
 
 [docs/09-plan-trabajo-y-control-alcance.md](docs/09-plan-trabajo-y-control-alcance.md)
 
+Análisis de coste y valor del MVP (con IA vs. sin IA):
+
+[docs/analisis-coste-mvp.md](docs/analisis-coste-mvp.md)
+
 ## Alcance del TFM
 
 El proyecto se centrará en un MVP que incluirá:
