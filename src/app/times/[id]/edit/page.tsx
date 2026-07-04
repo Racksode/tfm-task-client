@@ -8,6 +8,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { can, isAdmin } from "@/lib/permissions";
+import { formatSpanishDateInput } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 
 import { updateTimeEntry } from "../../actions";
@@ -31,10 +32,6 @@ type EditTimePageProps = {
   params: Promise<{ id: string }>;
 };
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-const toDateInput = (date: Date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 export default async function EditTimePage({ params }: EditTimePageProps) {
   const session = await requireStaff();
@@ -115,7 +112,7 @@ export default async function EditTimePage({ params }: EditTimePageProps) {
   const defaultValues = {
     id: entry.id,
     taskId: entry.taskId,
-    workDate: toDateInput(entry.workDate),
+    workDate: formatSpanishDateInput(entry.workDate),
     mode: isInterval ? ("interval" as const) : ("duration" as const),
     durationHours: String(Math.floor(entry.durationMinutes / 60)),
     durationMinutes: String(entry.durationMinutes % 60),

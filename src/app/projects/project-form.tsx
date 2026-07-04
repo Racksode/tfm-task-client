@@ -3,6 +3,7 @@
 import { ProjectStatus } from "@prisma/client";
 import { useActionState } from "react";
 
+import { DateField } from "@/components/form/date-field";
 import { AlertBanner } from "@/components/feedback/alert-banner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -121,20 +122,18 @@ export function ProjectForm({
 
           <div className="grid gap-2">
             <Label htmlFor="startDate">Fecha de inicio</Label>
-            <Input
+            <DateField
               id="startDate"
               name="startDate"
-              type="date"
               defaultValue={value("startDate", base.startDate ?? "")}
             />
           </div>
 
           <div className="grid gap-2">
             <Label htmlFor="expectedEndDate">Fin previsto</Label>
-            <Input
+            <DateField
               id="expectedEndDate"
               name="expectedEndDate"
-              type="date"
               defaultValue={value("expectedEndDate", base.expectedEndDate ?? "")}
             />
           </div>

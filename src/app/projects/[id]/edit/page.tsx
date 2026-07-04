@@ -7,6 +7,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { can } from "@/lib/permissions";
+import { formatSpanishDateInput } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 
 import { updateProject } from "../../actions";
@@ -17,8 +18,7 @@ type EditProjectPageProps = {
   params: Promise<{ id: string }>;
 };
 
-const toDateInput = (date: Date | null) =>
-  date ? date.toISOString().slice(0, 10) : null;
+const toDateInput = (date: Date | null) => formatSpanishDateInput(date);
 
 export default async function EditProjectPage({ params }: EditProjectPageProps) {
   const session = await requireStaff();
