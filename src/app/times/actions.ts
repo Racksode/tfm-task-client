@@ -346,7 +346,12 @@ export const createTimeEntry = async (
     },
   });
 
-  await setFlash("success", "Tiempo registrado correctamente.");
+  await setFlash(
+    "success",
+    result.snapshot.rateId
+      ? "Tiempo registrado correctamente."
+      : "Tiempo registrado correctamente (sin coste: no se asignó tarifa).",
+  );
   redirect("/times");
 };
 
@@ -406,7 +411,12 @@ export const updateTimeEntry = async (
     data: { ...data, ...result.snapshot },
   });
 
-  await setFlash("success", "Registro de tiempo actualizado correctamente.");
+  await setFlash(
+    "success",
+    result.snapshot.rateId
+      ? "Registro de tiempo actualizado correctamente."
+      : "Registro de tiempo actualizado correctamente (sin coste: no se asignó tarifa).",
+  );
   redirect("/times");
 };
 
@@ -481,7 +491,9 @@ const closeTimer = async (
     where: { id: active.id },
     data: { endedAt: now, durationMinutes: minutes, ...snapshot },
   });
-  return minutes;
+  // `priced` indica si se pudo aplicar una tarifa (coste calculado); si no, el
+  // registro queda sin coste y el llamante avisa [10.1].
+  return { minutes, priced: snapshot.rateId !== null };
 };
 
 /**
@@ -557,7 +569,7 @@ export const stopTimer = async () => {
   const session = await requireStaff();
 
   const now = new Date();
-  const minutes = await prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     await lockUserTimer(tx, session.user.id);
     const active = await findActiveTimer(tx, session.user.id);
     if (!active?.startedAt) {
@@ -569,15 +581,23 @@ export const stopTimer = async () => {
       now,
     );
   });
-  if (minutes === null) {
+  if (result === null) {
     await setFlash("error", "No tienes ningún cronómetro en curso.");
     redirect("/times");
   }
 
-  await setFlash(
-    "success",
-    `Cronómetro detenido: ${formatDuration(minutes)} registrados.`,
-  );
+  if (result.priced) {
+    await setFlash(
+      "success",
+      `Cronómetro detenido: ${formatDuration(result.minutes)} registrados.`,
+    );
+  } else {
+    // [10.1] Sin tarifa predeterminada aplicable: el registro se guarda sin coste.
+    await setFlash(
+      "warning",
+      `Cronómetro detenido: ${formatDuration(result.minutes)} registrados, pero SIN coste: no hay una tarifa predeterminada de sistema. Defínela en Tarifas para calcular el coste.`,
+    );
+  }
   revalidatePath("/", "layout");
   redirect("/times");
 };
