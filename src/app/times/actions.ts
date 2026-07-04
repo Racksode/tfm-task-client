@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireStaff } from "@/lib/auth-guards";
+import { parseSpanishDate } from "@/lib/dates";
 import { setFlash } from "@/lib/flash";
 import { can, isAdmin } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
@@ -170,16 +171,9 @@ const invalid = (values: TimeFormValues, error: string): TimeFormState => ({
   nonce: Date.now(),
 });
 
-/** Combina una fecha «YYYY-MM-DD» con hora y minuto en un Date local. */
-const combineDateParts = (
-  dateStr: string,
-  hour: number,
-  minute: number,
-): Date | null => {
-  const date = new Date(`${dateStr}T00:00:00`);
-  if (Number.isNaN(date.getTime())) {
-    return null;
-  }
+/** Combina un día base (medianoche local) con hora y minuto en un Date local. */
+const combineDateParts = (base: Date, hour: number, minute: number): Date => {
+  const date = new Date(base);
   date.setHours(hour, minute, 0, 0);
   return date;
 };
@@ -192,11 +186,6 @@ const isValidHourMinute = (hour: number, minute: number) =>
   hour <= 23 &&
   minute >= 0 &&
   minute <= 59;
-
-const parseDateOnly = (value: string): Date | null => {
-  const date = new Date(`${value}T00:00:00`);
-  return Number.isNaN(date.getTime()) ? null : date;
-};
 
 type ValidatedInput = {
   taskId: string;
@@ -229,9 +218,9 @@ const validate = async (
   if (!values.workDate) {
     return { ok: false, error: "La fecha es obligatoria." };
   }
-  const workDate = parseDateOnly(values.workDate);
+  const workDate = parseSpanishDate(values.workDate);
   if (!workDate) {
-    return { ok: false, error: "La fecha no es válida." };
+    return { ok: false, error: "La fecha no es válida (usa dd/mm/aaaa)." };
   }
 
   let startedAt: Date | null = null;
@@ -259,11 +248,8 @@ const validate = async (
         error: "Las horas no son válidas (horas 0-23, minutos 0-59).",
       };
     }
-    startedAt = combineDateParts(values.workDate, startHour, startMinute);
-    endedAt = combineDateParts(values.workDate, endHour, endMinute);
-    if (!startedAt || !endedAt) {
-      return { ok: false, error: "Las horas de inicio o fin no son válidas." };
-    }
+    startedAt = combineDateParts(workDate, startHour, startMinute);
+    endedAt = combineDateParts(workDate, endHour, endMinute);
     if (endedAt <= startedAt) {
       return {
         ok: false,

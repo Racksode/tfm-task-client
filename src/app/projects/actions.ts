@@ -4,6 +4,7 @@ import { ProjectStatus } from "@prisma/client";
 import { redirect } from "next/navigation";
 
 import { requireStaff } from "@/lib/auth-guards";
+import { parseSpanishDate } from "@/lib/dates";
 import { setFlash } from "@/lib/flash";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
@@ -50,14 +51,6 @@ const parseStatus = (value: string): ProjectStatus | null =>
     ? (value as ProjectStatus)
     : null;
 
-const parseDate = (value: string): Date | null => {
-  if (!value) {
-    return null;
-  }
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
-};
-
 type ValidatedInput = {
   clientId: string;
   name: string;
@@ -93,17 +86,17 @@ const validate = async (
 
   let startDate: Date | null = null;
   if (values.startDate) {
-    startDate = parseDate(values.startDate);
+    startDate = parseSpanishDate(values.startDate);
     if (!startDate) {
-      return { ok: false, error: "La fecha de inicio no es válida." };
+      return { ok: false, error: "La fecha de inicio no es válida (usa dd/mm/aaaa)." };
     }
   }
 
   let expectedEndDate: Date | null = null;
   if (values.expectedEndDate) {
-    expectedEndDate = parseDate(values.expectedEndDate);
+    expectedEndDate = parseSpanishDate(values.expectedEndDate);
     if (!expectedEndDate) {
-      return { ok: false, error: "La fecha de fin prevista no es válida." };
+      return { ok: false, error: "La fecha de fin prevista no es válida (usa dd/mm/aaaa)." };
     }
   }
 

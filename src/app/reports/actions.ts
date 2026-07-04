@@ -14,6 +14,7 @@ import {
   generateProfessionalSummary,
 } from "@/lib/ai";
 import { requireStaff } from "@/lib/auth-guards";
+import { parseSpanishDate } from "@/lib/dates";
 import { setFlash } from "@/lib/flash";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
@@ -52,11 +53,6 @@ const invalid = (values: ReportFormValues, error: string): ReportFormState => ({
   values,
   nonce: Date.now(),
 });
-
-const parseDateOnly = (value: string): Date | null => {
-  const date = new Date(`${value}T00:00:00`);
-  return Number.isNaN(date.getTime()) ? null : date;
-};
 
 type ValidatedInput = {
   clientId: string;
@@ -100,10 +96,10 @@ const validate = async (
   if (!values.periodStart || !values.periodEnd) {
     return { ok: false, error: "El periodo (inicio y fin) es obligatorio." };
   }
-  const periodStart = parseDateOnly(values.periodStart);
-  const periodEnd = parseDateOnly(values.periodEnd);
+  const periodStart = parseSpanishDate(values.periodStart);
+  const periodEnd = parseSpanishDate(values.periodEnd);
   if (!periodStart || !periodEnd) {
-    return { ok: false, error: "Las fechas del periodo no son válidas." };
+    return { ok: false, error: "Las fechas del periodo no son válidas (usa dd/mm/aaaa)." };
   }
   if (periodEnd < periodStart) {
     return {
