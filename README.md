@@ -14,20 +14,20 @@ El proyecto tiene la documentación funcional/UX cerrada, el rework de acceso y 
 
 ```text
 Fase actual: Fase 4 - Implementación del MVP
-Punto actual: hoja de ruta funcional completa; rediseño 1A + saneamiento de tarifas [10.1]
-Versión: 1.16.4
+Punto actual: hoja de ruta funcional completa; saneamiento (tarifas [10.1] + datepicker [17])
+Versión: 1.16.5
 ```
 
 Último hito completado:
 
 ```text
-Fix del sistema de tarifas [10.1] (v1.16.4): se garantiza siempre una tarifa de sistema predeterminada (auto-marcado + guardas) y se avisa cuando el cronómetro guarda un registro sin coste (flash + banner en /rates). Antes, sin una tarifa marcada como predeterminada, el coste quedaba en null en silencio.
+Fix del datepicker [17] (v1.16.5): el <input type="date"> nativo fallaba al teclear (comportamiento distinto por navegador/SO). Sustituido por un datepicker propio (DateField): máscara dd/mm/aaaa con barras automáticas, validación en vivo y calendario desplegable (react-day-picker), con parseo unificado a medianoche local que corrige de paso el desfase de un día en proyectos/tareas.
 ```
 
 Próximo paso:
 
 ```text
-MVP funcionalmente completo y defendible. Saneamiento restante (no features nuevas): bug del datepicker (fecha a mano da error) — siguiente tarea — y decidir si INTERNAL ve costes. El sistema de tarifas [10.1] ya se saneó en v1.16.4. Resto de mejoras priorizadas en docs/backlog/01-mejoras-futuras.md.
+MVP funcionalmente completo y defendible. Saneamiento restante (no features nuevas): decidir si INTERNAL ve costes [13] — última pendiente. Tarifas [10.1] (v1.16.4) y datepicker [17] (v1.16.5) ya saneados. Resto de mejoras priorizadas en docs/backlog/01-mejoras-futuras.md.
 ```
 
 Referencia de planificación:
