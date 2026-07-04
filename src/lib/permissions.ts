@@ -33,20 +33,14 @@ export const isAdmin = (role: UserRole) => ADMIN_ROLES.includes(role);
  */
 export const canViewCosts = (role: UserRole) => isAdmin(role);
 
-const BUSINESS_SECTIONS: Section[] = [
-  "clients",
-  "projects",
-  "tasks",
-  "times",
-  "reports",
-  "assistant",
-];
-
 /**
- * Modelo "Opera / Gestiona / Manda":
+ * Modelo "Opera / Gestiona / Manda" (ADR 0010, refinado en ADR 0011):
  * - SUPERADMIN: todo.
- * - ADMIN: gestión de usuarios, configuración, borrado y negocio.
- * - INTERNAL: opera el negocio (ver/crear/editar), sin borrar ni acceder a usuarios/config.
+ * - ADMIN: gestión de usuarios, configuración, borrado y todo el negocio.
+ * - INTERNAL: **trabajador que solo reporta tiempos** — ve el dashboard y opera
+ *   sus tiempos (ver/crear/editar), pero no accede a clientes, proyectos,
+ *   tareas, reportes ni asistente (registra tiempo eligiendo la tarea en el
+ *   formulario). Sin usuarios/config/tarifas ni importes (ver `canViewCosts`).
  * - CLIENT: sin acceso al área interna.
  */
 export function can(role: UserRole, action: Action, section: Section): boolean {
@@ -66,13 +60,11 @@ export function can(role: UserRole, action: Action, section: Section): boolean {
     if (section === "dashboard") {
       return action === "view";
     }
-    // Tarifas = configuración de negocio sensible: solo ADMIN+.
-    if (section === "users" || section === "config" || section === "rates") {
-      return false;
-    }
-    if (BUSINESS_SECTIONS.includes(section)) {
+    if (section === "times") {
       return action === "view" || action === "create" || action === "update";
     }
+    // Resto de secciones (clientes, proyectos, tareas, reportes, asistente,
+    // usuarios, config, tarifas): sin acceso.
     return false;
   }
 
