@@ -31,13 +31,35 @@ lectura; **dashboard** operativo con gráficas; **asistente de lenguaje natural*
 que interpreta instrucciones y registra tiempo con confirmación; rediseño visual
 completo. No es un CRUD de demostración, sino un MVP de SaaS full-stack real.
 
-## 2. Metodología de estimación
+## 2. Esfuerzo real invertido (con IA) — dato medido
+
+Registrado por el autor durante el desarrollo:
+
+| Métrica | Valor |
+|---|---|
+| Jornadas de trabajo | **25** (parciales) |
+| Horas efectivas aplicadas | **69,15 h** (≈ 8,6 jornadas de 8 h) |
+| Ritmo aparente | ~13.600 líneas de código ÷ 69,15 h ≈ **~197 líneas/hora** |
+
+Ese ritmo de ~197 líneas/hora es **inalcanzable escribiendo a mano**: refleja que
+la IA asumió la mayor parte del tecleo, el diseño y la documentación, con el autor
+dirigiendo, decidiendo y revisando. Es la referencia contra la que se compara el
+coste convencional (§4).
+
+## 3. Metodología de la estimación *sin IA*
+
+El coste "sin IA" (§4-§5) es un **contrafactual**: cuánto costaría construir el
+mismo alcance y calidad **a mano**, por un perfil *full-stack sénior*. Se estima
+por dos métodos que convergen:
 
 - **Esfuerzo por *features*:** descomposición del alcance en tareas y asignación
-  de jornadas de un perfil *full-stack sénior*.
-- **Contraste por ratio LOC:** ~13.600 líneas de app / ~150 líneas efectivas por
-  jornada (incluye diseño, pruebas, depuración e iteración) ≈ ~90 jornadas.
-- Ambos métodos convergen en **~75–90 jornadas-persona** de perfil sénior.
+  de jornadas de sénior (tabla inferior).
+- **Contraste por ratio LOC:** ~13.600 líneas de app ÷ ~15–25 líneas efectivas
+  por hora escribiendo a mano (incluye diseño, pruebas, depuración e iteración)
+  ≈ ~550–900 h ≈ **~70–110 jornadas**.
+- Ambos métodos convergen en **~75–90 jornadas-persona** de perfil sénior
+  (rango prudente; un sénior muy eficiente reutilizando *scaffolding* podría
+  bajar a ~50–70).
 
 Desglose por *features* (jornadas de sénior):
 
@@ -63,7 +85,7 @@ Ratios de mercado empleados (España, 2026):
 - Estudio pequeño: ~€500–700/día equivalente.
 - Coste interno de un sénior con overhead (~30%): ~€250–320/día.
 
-## 3. Precio a cobrar a un cliente por el MVP
+## 4. Precio a cobrar a un cliente por el MVP
 
 Precio **cerrado y por valor** (no coste-plus puro), según proveedor:
 
@@ -80,12 +102,14 @@ Matiz: los ~16.500 líneas de documentación responden al rigor exigido por el T
 académica —sí un documento de diseño y las decisiones técnicas relevantes—, por
 lo que la documentación infla el volumen pero no proporcionalmente el precio.
 
-## 4. Coste de construir el MVP **sin** asistencia de IA
+## 5. Coste de construir el MVP **sin** asistencia de IA
 
-La IA **no reduce sustancialmente el esfuerzo intrínseco** (las ~80 jornadas
-siguen siendo necesarias); lo que comprime es el **calendario**, el **número de
-personas** y el **nivel de seniority** requerido, y eleva la calidad
-(arquitectura, trazabilidad, revisiones).
+Construir el mismo alcance y calidad **a mano** costaría ~75–90 jornadas de un
+perfil sénior (§3). Frente a las **69,15 h reales con IA** (§2), esto supone
+**~9–10× más horas-persona**: la IA no solo comprime el calendario y el nº de
+personas, sino que **reduce drásticamente las horas-persona** al absorber el
+tecleo, buena parte del diseño y casi toda la documentación, además de elevar la
+calidad (arquitectura, trazabilidad, revisiones).
 
 **Personal mínimo:** 1 desarrollador full-stack **sénior** durante **~4–4,5
 meses** a jornada completa. Para alcanzar esta calidad y ritmo sin IA, lo
@@ -103,30 +127,34 @@ QA/testing, redacción técnica y algo de DevOps**.
 En **meses-persona:** ~4–4,5 con un sénior; ~6–7 si el perfil es *mid* y necesita
 más apoyo/supervisión.
 
-## 5. Contraste: con IA vs. sin IA
+## 6. Contraste: con IA vs. sin IA
 
-| | Con IA (real) | Sin IA (estimado) |
-|---|---|---|
-| Calendario | ~54 días, a tiempo parcial (TFM) | ~4–4,5 meses a jornada completa |
-| Personal | 1 persona (estudiante) + IA | 1 sénior full-stack (o equipo mixto) |
-| Coste de caja | ≈ solo el *tooling* de IA (~€20–200/mes) | €22.000–52.000 según interno/externo |
-| Resultado | MVP de ~€38–48k de valor de mercado | El mismo, con 4–7× más tiempo/coste |
+| | Con IA (real, medido) | Sin IA (estimado) | Factor |
+|---|---|---|---|
+| Horas-persona | **69,15 h** | ~600–720 h (75–90 jornadas) | **~9–10×** |
+| Jornadas | 25 (parciales) | ~75–90 (de 8 h) | ~3–3,6× |
+| Calendario | ~54 días, a tiempo parcial (TFM) | ~4–4,5 meses a jornada completa | — |
+| Personal | 1 persona (estudiante) + IA | 1 sénior full-stack (o equipo mixto) | — |
+| Coste de caja | ≈ solo el *tooling* de IA (~€20–200/mes) | €22.000–52.000 (interno/externo) | — |
+| Resultado | MVP de ~€38–48k de valor de mercado | El mismo | — |
 
-## 6. Conclusión
+## 7. Conclusión
 
 La asistencia de IA permitió que **una sola persona, a tiempo parcial y con coste
-de caja cercano a cero**, entregara un producto cuyo **valor de mercado ronda los
-€38.000–48.000** y cuyo **coste de construcción convencional habría sido de
-€22.000–52.000 y 4–4,5 meses-persona**. El beneficio no está tanto en el esfuerzo
-intrínseco —que apenas cambia— como en la **reducción de calendario, de personas
-y de coste de caja**, junto con una **elevación del listón de calidad**
-(arquitectura por capas, decisiones documentadas en ADRs, control de alcance y
-revisiones de código) por encima de lo esperable en un TFM individual.
+de caja cercano a cero**, entregara en **69,15 h reales** un producto cuyo
+**valor de mercado ronda los €38.000–48.000** y cuyo **coste de construcción
+convencional habría sido de €22.000–52.000 y ~4–4,5 meses-persona (~600–720 h)**.
+El impacto se concentra en **~9–10× menos horas-persona** —la IA absorbe tecleo,
+diseño y documentación— y en la **reducción de calendario, de personas y de coste
+de caja**, junto con una **elevación del listón de calidad** (arquitectura por
+capas, decisiones documentadas en ADRs, control de alcance y revisiones de código)
+por encima de lo esperable en un TFM individual.
 
 ---
 
 > **Supuestos y límites.** Ratios de mercado España 2026; jornada de 8 h; perfil
-> de referencia full-stack sénior. El coste "sin IA" asume construir el mismo
-> alcance y calidad. No se incluyen costes de infraestructura de producción,
-> licencias de terceros ni mantenimiento posterior. Las horas reales del TFM no
-> se midieron con *time tracking*; el calendario se infiere del histórico Git.
+> de referencia full-stack sénior. El esfuerzo real con IA (25 jornadas / 69,15 h)
+> lo registró el autor durante el desarrollo; el calendario se corrobora con el
+> histórico Git. El coste "sin IA" es un **contrafactual estimado** que asume
+> construir el mismo alcance y calidad a mano. No se incluyen costes de
+> infraestructura de producción, licencias de terceros ni mantenimiento posterior.
