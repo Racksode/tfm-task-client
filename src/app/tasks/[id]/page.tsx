@@ -1,7 +1,7 @@
 import { TimeEntryType } from "@prisma/client";
 import { ArrowLeft, Clock, Pencil, Play, Square, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { actionButtonClass } from "@/components/data/icon-action";
@@ -101,6 +101,20 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
     notFound();
   }
 
+  // INTERNAL no accede al catálogo de tareas, pero SÍ al detalle (solo lectura)
+  // de las tareas que le tocan: donde es responsable o donde ha imputado tiempo
+  // (incluye el cronómetro que acaba de iniciar). El resto → fuera.
+  if (!can(role, "view", "tasks")) {
+    const ownsTask =
+      task.responsible?.id === session.user.id ||
+      (await prisma.timeEntry.count({
+        where: { taskId: task.id, userId: session.user.id },
+      })) > 0;
+    if (!ownsTask) {
+      redirect("/dashboard");
+    }
+  }
+
   const activeTimer = await getActiveTimer(session.user.id);
   const isRunningThisTask = activeTimer?.taskId === task.id;
 
@@ -177,12 +191,16 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
             <CardContent className="grid gap-4 sm:grid-cols-2">
               <Field label="Título">{task.title}</Field>
               <Field label="Proyecto">
-                <Link
-                  href={`/projects/${task.project.id}`}
-                  className="text-primary hover:underline"
-                >
-                  {task.project.name}
-                </Link>
+                {can(role, "view", "projects") ? (
+                  <Link
+                    href={`/projects/${task.project.id}`}
+                    className="text-primary hover:underline"
+                  >
+                    {task.project.name}
+                  </Link>
+                ) : (
+                  task.project.name
+                )}
               </Field>
               <Field label="Estado">
                 <Badge className={TASK_STATUS_BADGE[task.status]}>
@@ -196,12 +214,16 @@ export default async function TaskDetailPage({ params }: TaskDetailPageProps) {
               </Field>
               <Field label="Responsable">
                 {task.responsible ? (
-                  <Link
-                    href={`/users/${task.responsible.id}`}
-                    className="text-primary hover:underline"
-                  >
-                    {task.responsible.name}
-                  </Link>
+                  can(role, "view", "users") ? (
+                    <Link
+                      href={`/users/${task.responsible.id}`}
+                      className="text-primary hover:underline"
+                    >
+                      {task.responsible.name}
+                    </Link>
+                  ) : (
+                    task.responsible.name
+                  )
                 ) : (
                   "Sin asignar"
                 )}
