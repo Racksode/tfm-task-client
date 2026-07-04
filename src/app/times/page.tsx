@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { getActiveTimer } from "@/app/times/active-timer";
 import { requireStaff } from "@/lib/auth-guards";
 import { appConfig } from "@/lib/config";
 import { readFlash } from "@/lib/flash";
@@ -23,6 +24,7 @@ import { can, canViewCosts, isAdmin } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
 import { DeleteTimeDialog } from "./delete-time-dialog";
+import { StartTimer } from "./start-timer";
 import {
   TIME_TYPE_BADGE,
   TIME_TYPE_LABELS,
@@ -42,6 +44,29 @@ export default async function TimesPage() {
   const showCosts = canViewCosts(role);
 
   const flash = await readFlash();
+  const canCreate = can(role, "create", "times");
+
+  // Datos para el control de inicio de cronómetro (proyecto→tarea) y el estado
+  // del cronómetro en curso del usuario.
+  const [projects, tasks, activeTimer] = await Promise.all([
+    canCreate
+      ? prisma.project.findMany({
+          orderBy: { name: "asc" },
+          select: {
+            id: true,
+            name: true,
+            client: { select: { name: true } },
+          },
+        })
+      : Promise.resolve([]),
+    canCreate
+      ? prisma.task.findMany({
+          orderBy: { createdAt: "desc" },
+          select: { id: true, title: true, projectId: true },
+        })
+      : Promise.resolve([]),
+    getActiveTimer(session.user.id),
+  ]);
 
   // INTERNAL ve solo sus propios registros; ADMIN+ ven los de todos.
   // Se excluye el cronómetro en curso (START_STOP sin cerrar): vive en el
@@ -69,6 +94,16 @@ export default async function TimesPage() {
     0,
   );
 
+  const projectOptions = projects.map((project) => ({
+    id: project.id,
+    label: `${project.name} — ${project.client.name}`,
+  }));
+  const taskOptions = tasks.map((task) => ({
+    id: task.id,
+    projectId: task.projectId,
+    label: task.title,
+  }));
+
   return (
     <AppShell
       title="Tiempos"
@@ -90,6 +125,12 @@ export default async function TimesPage() {
             dismissMs={appConfig.alertAutoDismissMs}
             clearFlashOnShow
           />
+        ) : null}
+
+        {canCreate && !activeTimer ? (
+          <Card className="p-0">
+            <StartTimer projects={projectOptions} tasks={taskOptions} />
+          </Card>
         ) : null}
 
         <Card className="p-0">
