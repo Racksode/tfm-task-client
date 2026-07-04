@@ -26,6 +26,13 @@ export const isStaff = (role: UserRole) => STAFF_ROLES.includes(role);
 
 export const isAdmin = (role: UserRole) => ADMIN_ROLES.includes(role);
 
+/**
+ * Los importes (costes € y tarifas €/h) son información de negocio: solo
+ * ADMIN+. INTERNAL registra tiempos y elige tarifa por nombre/ámbito, pero no
+ * ve lo que la empresa cobra (decisión [13], plan 36).
+ */
+export const canViewCosts = (role: UserRole) => isAdmin(role);
+
 const BUSINESS_SECTIONS: Section[] = [
   "clients",
   "projects",
