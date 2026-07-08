@@ -2,7 +2,7 @@
 
 > **Documento vivo.** Punto único para retomar el trabajo desde cualquier equipo.
 > Se actualiza al cerrar cada sesión/PR (ver checklist al final).
-> Última actualización: 2026-07-04 (o) — rol INTERNAL restringido a registrar tiempos (v1.18.0, ADR 0011).
+> Última actualización: 2026-07-08 (o) — guía de despliegue de demo (Vercel + Supabase) documentada.
 
 ## Cómo ponerse al día (equipo nuevo o nueva sesión)
 
@@ -71,6 +71,8 @@ Reportes (planes 29), **Portal de cliente** (v1.12.0, plan 30), **Dashboard** (v
 3. ✅ **Costes solo ADMIN+ [13]** — decidido y hecho en v1.17.0.
 
 **El saneamiento del MVP está COMPLETADO**: el MVP queda cerrado, pulido y defendible. Lo pendiente son mejoras futuras no bloqueantes (backlog priorizado).
+
+**Despliegue de demo para la defensa (Vercel + Supabase):** documentado en [docs/08-despliegue.md](08-despliegue.md) y [docs/notas/29-explicacion-despliegue-demo-vercel-supabase.md](notas/29-explicacion-despliegue-demo-vercel-supabase.md). Es un entorno **temporal**, solo para presentar el proyecto online; no sustituye la futura infraestructura de producción del SaaS, que se decidirá cuando el proyecto esté acabado y exista el nuevo servidor (el VPS de Arsys actual va a cambiarse en breve, por lo que no se despliega ahí todavía).
 
 El resto de mejoras (paginación, mostrar contraseña, control de cambios, importador, ampliar IA/dashboard, buscador, modo oscuro, PDF, Opción C…) son **mejoras futuras** no bloqueantes, registradas y priorizadas en `docs/backlog/01-mejoras-futuras.md` → sección **"Cola priorizada (2026-07-04)"** (3 niveles, de más simple a más complejo).
 

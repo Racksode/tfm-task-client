@@ -233,6 +233,11 @@ Notas formativas relacionadas:
 - [Persistencia con Prisma y PostgreSQL](docs/notas/05-explicaciones-persistencia-prisma-postgresql.md)
 - [Entorno local con Docker, PostgreSQL y Prisma](docs/notas/06-guia-entorno-local-docker-postgresql-prisma.md)
 - [Migración inicial de Prisma](docs/notas/08-explicacion-migracion-inicial-prisma.md)
+- [Despliegue de demo con Vercel y Supabase](docs/notas/29-explicacion-despliegue-demo-vercel-supabase.md)
+
+### Despliegue
+
+Guía de despliegue en [docs/08-despliegue.md](docs/08-despliegue.md). El entorno de demo actual (Vercel + Supabase) es temporal, solo para presentar el proyecto; en producción, `DATABASE_URL` debe usar la cadena de conexión **con pooler** de Supabase y `AUTH_SECRET` debe generarse de nuevo para ese entorno (no reutilizar el de `.env` local).
 
 El proyecto técnico base ha sido validado con:
 
