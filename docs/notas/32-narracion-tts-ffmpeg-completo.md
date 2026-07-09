@@ -29,9 +29,9 @@ Un primer intento (documentado inicialmente en esta misma nota, ya superado) gen
 - Ni `edge-tts` ni el `ffmpeg` completo son dependencias del repositorio (no están en `package.json`): son herramientas instaladas en la máquina de quien genera el vídeo. Regenerarlo en otro equipo requiere instalarlas primero (comandos en el punto 3).
 - **Orden obligatorio para regenerar el vídeo desde cero:**
   1. `node scripts/narracion/generar-audio.mjs` (si cambió el guion).
-  2. `node scripts/video-demo-tfm.mjs` (graba de nuevo con datos nuevos en la demo; ver nota 31).
-  3. `node scripts/narracion/montar-video-final.mjs` (usa el `timeline-*.json` recién generado).
-     Saltarse el paso 2 y reutilizar un `timeline-*.json` antiguo con un vídeo `.webm` nuevo (o viceversa) desincroniza el resultado.
+  2. `node scripts/video-demo-tfm.mjs` (graba de nuevo con datos nuevos en la demo; ver nota 31). **Este paso es siempre necesario** en un checkout nuevo: los `.webm` no están versionados (nota 31), así que `montar-video-final.mjs` no tiene nada que montar sin haber grabado antes.
+  3. `node scripts/narracion/montar-video-final.mjs` (usa el `timeline-*.json` recién generado). Si faltan los `.webm`, el script falla con un mensaje explícito señalando el paso 2.
+     Reutilizar un `timeline-*.json` antiguo con un vídeo `.webm` nuevo (o viceversa) desincroniza el resultado.
 - El `ffmpeg` que trae Playwright sigue sin poder unir vídeos ni codificar H.264 — con el `ffmpeg` completo ya instalado en el sistema esto deja de ser una limitación para cualquier otro uso futuro en el proyecto.
 
 ## 5. Qué queda sin implementar
