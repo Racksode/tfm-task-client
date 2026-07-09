@@ -1,0 +1,62 @@
+[
+  {
+    "id": "login-admin",
+    "atMs": 864
+  },
+  {
+    "id": "cliente",
+    "atMs": 7545
+  },
+  {
+    "id": "proyecto",
+    "atMs": 18618
+  },
+  {
+    "id": "tareas",
+    "atMs": 29972
+  },
+  {
+    "id": "tarifa",
+    "atMs": 50646
+  },
+  {
+    "id": "cronometroA-start",
+    "atMs": 66677
+  },
+  {
+    "id": "cronometroA-running",
+    "atMs": 73628
+  },
+  {
+    "id": "cronometroB-autostop",
+    "atMs": 78234
+  },
+  {
+    "id": "cronometroB-stop",
+    "atMs": 86566
+  },
+  {
+    "id": "tiempoManual",
+    "atMs": 90436
+  },
+  {
+    "id": "calculoHoras",
+    "atMs": 101267
+  },
+  {
+    "id": "reporte",
+    "atMs": 106254
+  },
+  {
+    "id": "resumenIA-generar",
+    "atMs": 117596
+  },
+  {
+    "id": "resumenIA-resultado",
+    "atMs": 126055
+  },
+  {
+    "id": "usuarioCliente",
+    "atMs": 132695
+  }
+]

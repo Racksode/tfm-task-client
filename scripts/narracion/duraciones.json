@@ -1,0 +1,20 @@
+{
+  "login-admin": 5500,
+  "cliente": 4800,
+  "proyecto": 4610,
+  "tareas": 3890,
+  "tarifa": 6020,
+  "cronometroA-start": 6530,
+  "cronometroA-running": 4180,
+  "cronometroB-autostop": 7920,
+  "cronometroB-stop": 3460,
+  "tiempoManual": 6700,
+  "calculoHoras": 4580,
+  "reporte": 4680,
+  "resumenIA-generar": 8040,
+  "resumenIA-resultado": 6220,
+  "usuarioCliente": 4010,
+  "login-cliente": 4150,
+  "portalAcceso": 5180,
+  "portalReporte": 6140
+}
