@@ -1,0 +1,14 @@
+[
+  {
+    "id": "login-cliente",
+    "atMs": 827
+  },
+  {
+    "id": "portalAcceso",
+    "atMs": 5384
+  },
+  {
+    "id": "portalReporte",
+    "atMs": 10982
+  }
+]

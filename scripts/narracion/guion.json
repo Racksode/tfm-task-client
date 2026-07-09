@@ -1,0 +1,110 @@
+[
+  {
+    "id": "login-admin",
+    "part": "admin",
+    "caption": "Inicio de sesión como usuario interno (ADMIN)",
+    "narracion": "Empezamos iniciando sesión como usuario interno, con permisos de administración."
+  },
+  {
+    "id": "cliente",
+    "part": "admin",
+    "caption": "Paso 1 — Creación de un cliente nuevo",
+    "narracion": "Primero, creamos un cliente nuevo, con sus datos de contacto."
+  },
+  {
+    "id": "proyecto",
+    "part": "admin",
+    "caption": "Paso 2 — Creación de un proyecto asociado al cliente",
+    "narracion": "A continuación, creamos un proyecto asociado a ese cliente."
+  },
+  {
+    "id": "tareas",
+    "part": "admin",
+    "caption": "Paso 3 — Creación de varias tareas dentro del proyecto",
+    "narracion": "Dentro del proyecto, damos de alta dos tareas."
+  },
+  {
+    "id": "tarifa",
+    "part": "admin",
+    "caption": "Paso 4 — Aplicación de una tarifa básica para el cliente",
+    "narracion": "Después, configuramos una tarifa específica para este cliente, con su precio por hora."
+  },
+  {
+    "id": "cronometroA-start",
+    "part": "admin",
+    "caption": "Paso 5 — Inicio de una tarea mediante el cronómetro start/stop",
+    "narracion": "Ahora arrancamos el cronómetro en la primera tarea, para registrar el tiempo trabajado en tiempo real."
+  },
+  {
+    "id": "cronometroA-running",
+    "part": "admin",
+    "caption": "El cronómetro de «Diseño de la propuesta» está en marcha…",
+    "narracion": "El cronómetro queda registrando el tiempo mientras trabajamos."
+  },
+  {
+    "id": "cronometroB-autostop",
+    "part": "admin",
+    "caption": "Paso 6 — Al iniciar una segunda tarea, la anterior se detiene automáticamente",
+    "narracion": "Si iniciamos el cronómetro en una segunda tarea, el sistema detiene automáticamente el anterior, evitando solapamientos."
+  },
+  {
+    "id": "cronometroB-stop",
+    "part": "admin",
+    "caption": "Deteniendo el cronómetro manualmente",
+    "narracion": "Y lo detenemos manualmente cuando terminamos."
+  },
+  {
+    "id": "tiempoManual",
+    "part": "admin",
+    "caption": "Paso 7 — Registro manual de otro bloque de tiempo",
+    "narracion": "También podemos registrar tiempo de forma manual, indicando la duración y aplicando la tarifa correspondiente."
+  },
+  {
+    "id": "calculoHoras",
+    "part": "admin",
+    "caption": "Cálculo automático de horas y coste totales",
+    "narracion": "El sistema calcula automáticamente las horas y el coste totales."
+  },
+  {
+    "id": "reporte",
+    "part": "admin",
+    "caption": "Paso 8 — Generación de un reporte del periodo",
+    "narracion": "Con esos datos, generamos un reporte del periodo para el cliente."
+  },
+  {
+    "id": "resumenIA-generar",
+    "part": "admin",
+    "caption": "Paso 9 — Uso de IA para redactar el resumen profesional",
+    "narracion": "Y aquí está lo interesante: con un solo clic, la inteligencia artificial redacta un resumen profesional del trabajo realizado."
+  },
+  {
+    "id": "resumenIA-resultado",
+    "part": "admin",
+    "caption": "Resumen generado por IA a partir de las notas internas",
+    "narracion": "El resumen se genera a partir de las notas internas del equipo, listo para compartir con el cliente."
+  },
+  {
+    "id": "usuarioCliente",
+    "part": "admin",
+    "caption": "Creando el acceso del cliente al portal",
+    "narracion": "Por último, creamos el acceso del cliente al portal."
+  },
+  {
+    "id": "login-cliente",
+    "part": "cliente",
+    "caption": "Inicio de sesión como cliente",
+    "narracion": "Entramos ahora como el cliente, con su propio usuario."
+  },
+  {
+    "id": "portalAcceso",
+    "part": "cliente",
+    "caption": "Paso 10 — Acceso como cliente: portal privado",
+    "narracion": "Desde su portal privado, puede consultar sus proyectos y tareas visibles."
+  },
+  {
+    "id": "portalReporte",
+    "part": "cliente",
+    "caption": "Consulta de tareas visibles y del reporte generado",
+    "narracion": "Y también el reporte que acabamos de generar, con el resumen redactado por inteligencia artificial."
+  }
+]
