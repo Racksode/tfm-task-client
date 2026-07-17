@@ -1,4 +1,4 @@
-import { readFile, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { readFile, mkdtemp, rm, writeFile, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -25,6 +25,13 @@ async function buildPartVideo(part, file, workDir) {
   );
   const webm = path.join(VIDEO_DIR, `${file}.webm`);
   const outMp4 = path.join(workDir, `${file}.mp4`);
+
+  await access(webm).catch(() => {
+    throw new Error(
+      `Falta ${webm} — no se versiona en git (ver docs/notas/31). ` +
+        "Ejecuta antes `node scripts/video-demo-tfm.mjs` para grabarlo.",
+    );
+  });
 
   const inputs = ["-i", webm];
   const filterParts = [];

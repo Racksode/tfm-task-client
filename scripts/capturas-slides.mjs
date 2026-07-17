@@ -85,6 +85,10 @@ async function main() {
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(OUT_DIR, "asistente-ia.png") });
   console.log("Capturada asistente-ia.png (sin confirmar, no se registra nada)");
+  // Descarta la propuesta para no dejar el AiUsage en estado GENERATED
+  // huérfano en la auditoría cada vez que se regeneran las capturas.
+  await page.click('button[name="intent"][value="discard"]');
+  await page.waitForLoadState("networkidle");
 
   await context.close();
 

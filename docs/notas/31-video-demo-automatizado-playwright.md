@@ -16,8 +16,8 @@ Se pidió un vídeo de demo aparte de las slides. Grabar la interacción real co
   - El texto y el ritmo de cada subtítulo vienen de `scripts/narracion/guion.json` (ver nota 32): cada paso permanece en pantalla como mínimo lo que dura su frase de narración (medida de antemano), para que la narración nunca quede cortada.
   - Registra en `scripts/narracion/timeline-admin.json` / `timeline-cliente.json` el instante real (en milisegundos, no estimado) en que aparece cada subtítulo — es lo que permite sincronizar el audio con precisión después.
   - Cada entidad de la demo (cliente, proyecto, tareas, tarifa, usuario) lleva un sufijo de fecha+hora+segundos en el nombre/email. Es necesario para que cada grabación cree entidades **nuevas**: si reutilizara las de una grabación anterior (como hacía una versión previa de este script), los subtítulos de creación no llegarían a dispararse y el vídeo saltaría en silencio sobre esos pasos.
-- `docs/video/demo-tfm-1-admin.webm` / `demo-tfm-2-cliente.webm`: grabación muda de cada parte (fuente; se conservan por si se quiere regenerar la narración sin volver a grabar).
-- `docs/video/demo-tfm.mp4`: entregable final, con narración y las dos partes ya unidas.
+- `docs/video/demo-tfm-1-admin.webm` / `demo-tfm-2-cliente.webm`: grabación muda de cada parte. **No se versionan en git** (no están en el repositorio, solo existen en local tras ejecutar `video-demo-tfm.mjs`): son binarios grandes y regenerarlos es tan sencillo como volver a grabar. Si se necesita retocar solo el guion de narración sin volver a grabar, hay que conservarlos manualmente fuera del repo antes de hacer limpieza local.
+- `docs/video/demo-tfm.mp4`: entregable final (sí versionado), con narración y las dos partes ya unidas.
 - Datos creados en la demo pública (Vercel + Supabase) en cada ejecución: un cliente «Cliente Demo Vídeo (fecha hora)», su proyecto, dos tareas, una tarifa, un tiempo registrado, un reporte y un usuario CLIENT — **quedan de forma permanente** en esa base de datos compartida. Cada regrabación añade un juego nuevo (ver punto 5).
 
 ## 4. Qué implicaciones tiene para el proyecto
